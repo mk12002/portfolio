@@ -1,9 +1,9 @@
 {
   "name": "Mohit Kumar",
-  "title": "Cybersecurity & AI Engineer | VIT Chennai",
+  "title": "Security Engineer | AI for Security & Security for AI",
   "email": "mohit.kr1103@gmail.com",
   "location": "Bengaluru, India",
-  "summary": "Cybersecurity & AI Engineer specializing in AI-powered defense systems, VAPT, and SOC operations. Security Engineer (IS2 grade) at ITC Infotech, building multi-agentic email threat neutralization. Deep ML background with 4 research publications, expertise in adversarial robustness, multi-agent systems, and neural-symbolic reasoning. Production experience across PyTorch, Transformers, GNN, and computer vision. Research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
+  "summary": "Security Engineer (IS2) at ITC Infotech, working across AI for Security and Security for AI: building autonomous detection tooling, hardening ML and agent supply chains, and running SOC and VAPT operations alongside GRC control auditing (J-SOX, MICS). As a cybersecurity intern I designed and deployed a multi-agent AI email security system (7 parallel ML agents, 96–97% detection accuracy). I maintain an open-source defensive security suite (Bulwark, Bastion, Lattice, Portcullis, Stowaway). Research background with 3 publications (Scientific Reports, IEEE i-PACT, CINS 2026) and 2 papers under review, plus research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
   "education": [
     {
       "degree": "B.Tech in Electronics and Computer Engineering",
@@ -36,13 +36,22 @@
       "Metasploit",
       "Wireshark",
       "Splunk",
-      "Microsoft Sentinel",
       "Defender EDR/XDR",
       "OWASP Top 10",
       "VAPT",
       "SOC Operations",
       "Incident Response",
-      "Cloud Security (AWS)"
+      "Cloud Security (AWS)",
+      "Microsoft Sentinel / KQL",
+      "SIEM & Detection Engineering",
+      "AI/ML & Agent Security",
+      "Software Supply-Chain Security",
+      "Kubernetes & RBAC Security",
+      "DevSecOps & CI/CD Security",
+      "Post-Quantum Cryptography",
+      "GRC (J-SOX, MICS)",
+      "MITRE ATT&CK",
+      "Threat Hunting"
     ],
     "machineLearning": [
       "Neural Networks",
@@ -62,7 +71,9 @@
       "LangChain",
       "FastAPI",
       "Flask",
-      "OpenCV"
+      "OpenCV",
+      "HuggingFace",
+      "XGBoost"
     ],
     "tools": [
       "Docker",
@@ -72,11 +83,13 @@
       "Postman",
       "Streamlit",
       "Unity",
-      "Anaconda"
+      "Anaconda",
+      "Jira"
     ],
     "cloud": [
-      "Azure AI Engineer (AI-102)",
-      "Azure Data Scientist (DP-100)",
+      "Azure AI Engineer Associate (AI-102)",
+      "Azure AI Apps and Agents Developer Associate",
+      "Azure Data Scientist Associate (DP-100)",
       "OCI GenAI Professional",
       "AWS"
     ],
@@ -85,7 +98,9 @@
       "Java",
       "C/C++",
       "SQL",
-      "MongoDB"
+      "MongoDB",
+      "Bash",
+      "Prolog"
     ]
   },
   "coursework": [

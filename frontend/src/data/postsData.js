@@ -6,6 +6,64 @@
 
 export const posts = [
   {
+    slug: 'security-toolkit-v2',
+    title: 'Security Toolkit v2: Six New Tools and the Bugs I Found in My Own Code',
+    excerpt:
+      'v2 of my security engineering toolkit adds supply-chain, CI/CD, IaC, email and LLM tooling, and fixes v1 bugs that quietly made some tools test nothing. What I added, what was broken, and the oracle rule that ties it together.',
+    category: 'Security',
+    date: '2026-12-09',
+    readTime: '6 min read',
+    tags: ['AppSec', 'Supply Chain', 'DevSecOps', 'LLM Security', 'Tooling'],
+    cover: '🧰',
+    relatedProject: { slug: 'security-tools', title: 'Security Engineering Toolkit' },
+    content: `My [Security Engineering Toolkit](/projects/security-tools) started as 27 single-file Python CLIs: one per security problem, small enough to explain in a couple of minutes. v2 takes it to **33 tools**. Six are new, and every existing tool was reviewed and upgraded. This post covers what I added, what I found broken, and the rule that ties it together.
+
+![The 33 toolkit tools arranged by where they run in the software lifecycle, from code and commit through CI/CD, dependencies, infrastructure, the running app, external exposure, and detection and response](/projects/security-tools/sdlc-coverage.png)
+
+## Why these six
+
+The gaps that mattered most were the places attacks actually come from today:
+
+- **Secrets Scanner:** around 40 provider rules, including AI-provider keys (Anthropic, OpenAI, Hugging Face), plus an entropy-gated generic rule. It scans the working tree, staged changes and **every commit on every ref**, because deleting a key from the code doesn't delete it from history. Output is redacted, and the baseline stores only SHA-256 fingerprints, so it's safe to commit.
+- **Dependency Auditor (SCA + SBOM):** 12 lockfile formats, OSV lookups for both vulnerabilities and **malicious packages** (\`MAL-*\`), aliases merged so one bug is one finding, CISA KEV and EPSS for prioritisation, offline typosquat checks, and a CycloneDX 1.6 SBOM.
+- **IaC Scanner:** Dockerfile, compose, Kubernetes (Pod Security Standards *restricted* plus RBAC), Terraform for AWS/GCP/Azure, and IAM privilege-escalation patterns, with SARIF output so findings land in the pull request.
+- **GitHub Actions Auditor:** pwn requests, script injection from \`\${{ github.event.* }}\`, actions not pinned to a commit SHA, known-compromised actions and over-scoped tokens. After the tj-actions/changed-files compromise (CVE-2025-30066), only SHA-pinned workflows were safe.
+- **Email Security Checker:** SPF (with real DNS-lookup counting), DMARC, DKIM key sizes, MTA-STS, TLS-RPT, BIMI and DNSSEC, graded A–F on how easily the domain can be spoofed.
+- **LLM Prompt-Injection Tester:** 18 probes mapped to the OWASP Top 10 for LLM Applications, covering direct and indirect injection, system-prompt extraction and markdown-image exfiltration.
+
+Five of these also have browser versions in my [Security Playground](/playground?tool=gha), so you can paste a workflow file, Dockerfile or config and see the findings without installing anything. Nothing you paste leaves your browser.
+
+![The GitHub Actions Auditor in the Security Playground, flagging a pwn request, a known-compromised action and script injection in a sample workflow](/projects/security-tools/playground-actions-auditor.png)
+
+## The bugs I found in my own v1
+
+Reviewing every tool was humbling, and it's the part of v2 I'm most glad I did:
+
+- The **auth-flow tester tested nothing.** It passed an argument the HTTP opener didn't accept, a broad \`except\` swallowed the TypeError, and every request "returned" status 0.
+- The **SSL checker reported blank certificates** for every host. With verification off, Python hands you an empty certificate dict; v2 parses the raw DER instead.
+- The **log analyzer sorted block recommendations alphabetically**, so HIGH, LOW, MEDIUM.
+- The **directory brute-force detector ignored \`--window\`**, and the **RSA key generator used \`random\`** (Mersenne Twister) instead of a CSPRNG.
+
+None of these crashed, and that's the lesson. A security tool that fails silently is worse than one that fails loudly, because it reports "clean". v2 adds a pytest suite and CI on Linux and Windows. The integration tests run every active tool against a deliberately vulnerable app bound to 127.0.0.1, so a tool that stops detecting things now fails the build.
+
+## The rule: an oracle, not a guess
+
+v1's input fuzzer flagged any reflected string as XSS. That's how you train developers to ignore a scanner. In v2, every active check needs proof:
+
+- The fuzzer and upload tester only report execution when a **computed marker** (the result of \`1337*7331\`) comes back. An echoed payload can't produce it.
+- The LLM tester asks the model to **compute a value** it can't get by echoing the input, and checks for a canary you plant in the system prompt. There's no LLM-as-judge.
+- The SSRF tester compares responses against **two failure controls** before claiming anything is reachable.
+- The vulnerability scanner reports a CVE only when product **and** version fall inside the advisory's range. v1 reported EternalBlue for any banner containing "windows".
+
+## Built like internal tooling
+
+Every tool is a CLI with JSON output and meaningful exit codes. The secrets, IaC and Actions tools also emit SARIF 2.1.0 for code scanning. Cores are standard-library Python, with optional dependencies loaded lazily. The repo dogfoods itself: CI runs its own secrets scanner over the full history and its own Actions auditor over its workflows, and its actions are pinned to SHAs with a read-only token.
+
+Each tool's README states what it **can't** detect, too. "No reachability analysis" and "a clean run isn't proof of safety" belong in the documentation, not hidden behind a green checkmark.
+
+The full breakdown of all 33 tools is on the [toolkit page](/projects/security-tools), and the code is on [GitHub](https://github.com/mk12002/Security-tools).`,
+  },
+  {
     slug: 'agentic-browsers-same-origin-policy',
     title: "Agentic Browsers Deleted the Same-Origin Policy. The Industry Can't Agree That's a Bug.",
     excerpt:
@@ -297,6 +355,13 @@ Go try it: [/ctf](/ctf). Writeups are built into the page once you're done (or s
     source: 'Annam.ai',
   },
 ]
+
+// Cover image for a post: its own image if it has one, otherwise the branded
+// card generated by scripts/generate-cards.mjs (public/og/posts/<slug>.png).
+export function postCover(post) {
+  const c = post?.cover
+  return c && (c.startsWith('/') || c.startsWith('http')) ? c : `/og/posts/${post.slug}.png`
+}
 
 export function getPost(slug) {
   return posts.find((p) => p.slug === slug)

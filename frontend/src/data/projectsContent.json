@@ -392,6 +392,7 @@
     },
     {
       "slug": "bulwark",
+      "thumbnail": "/posts/security-stack-for-ai-agents.png",
       "title": "Bulwark: The Security Stack for Agentic AI",
       "category": "Cybersecurity",
       "categories": [
@@ -830,7 +831,7 @@
       "resultsHighlights": [
         {
           "label": "Coverage",
-          "value": "9 languages + config/key-material + dependency manifests in one pass"
+          "value": "12 languages + config/key-material + dependency manifests in one pass"
         },
         {
           "label": "Honesty",
@@ -2005,6 +2006,7 @@
     },
     {
       "slug": "agentic-email-security",
+      "thumbnail": "/posts/email-security/fig3_seven_agents.png",
       "title": "Agentic Email Security",
       "category": "Cybersecurity",
       "categories": [
@@ -2031,13 +2033,14 @@
     },
     {
       "slug": "security-tools",
+      "thumbnail": "/projects/security-tools/sdlc-coverage.png",
       "title": "Security Engineering Toolkit",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity"
       ],
-      "tagline": "27 CLI-driven security assessment tools across AppSec, IAM, Cloud, Cryptography, and Detection Engineering",
-      "metric": "27 Tools · 5 Domains",
+      "tagline": "33 CLI-driven security tools across AppSec, IAM, cloud, supply chain, AI/LLM security, cryptography and detection engineering",
+      "metric": "33 Tools · 7 Domains",
       "tags": [
         "AppSec",
         "Blue Team",
@@ -2046,9 +2049,12 @@
         "Python",
         "CLI",
         "Detection Engineering",
-        "MITRE ATT&CK"
+        "MITRE ATT&CK",
+        "Supply Chain",
+        "DevSecOps",
+        "LLM Security"
       ],
-      "description": "A comprehensive, engineering-focused security toolkit demonstrating both offensive awareness and defensive maturity. 27 standalone, zero-dependency CLI tools covering web security, identity and access, cloud & infrastructure, cryptography, and detection engineering — each designed for CI pipelines, security audits, and interview demonstrations.",
+      "description": "A comprehensive, engineering-focused security toolkit demonstrating both offensive awareness and defensive maturity. 33 standalone CLI tools with zero-dependency cores, covering web security, identity and access, cloud & infrastructure, software supply chain and CI/CD, AI/LLM security, cryptography, and detection engineering. v2 adds a secrets scanner, dependency auditor (SCA + CycloneDX SBOM), IaC scanner, GitHub Actions auditor, email security checker and LLM prompt-injection tester, and upgrades every existing tool. Tested in CI against a local deliberately vulnerable app, with JSON/SARIF output and exit codes for pipelines.",
       "githubUrl": "https://github.com/mk12002/Security-tools",
       "liveUrl": "",
       "status": "active",
@@ -2341,6 +2347,7 @@
     },
     {
       "slug": "nexus",
+      "thumbnail": "/projects/nexus/front.jpg",
       "title": "Nexus: A Three-Pronged Agentic AI System for Intelligent Research & Analysis",
       "category": "AI/ML",
       "tagline": "3-agent system for automated research discovery and synthesis",
@@ -2600,7 +2607,7 @@
       ],
       "tagline": "Transformer-based polygon detection for real-time parking analytics",
       "metric": "Polygon IoU: 0.92",
-      "precision": "mAP@50: 0.88",
+      "precision": "Detection mAP@50: 98.99%",
       "tags": [
         "Computer Vision",
         "Swin Transformer",
@@ -2627,8 +2634,8 @@
           "value": "0.92"
         },
         {
-          "name": "mAP@50",
-          "value": "0.88"
+          "name": "Detection mAP@50",
+          "value": "98.99%"
         },
         {
           "name": "Occupancy Accuracy",
@@ -2773,7 +2780,7 @@
         "description": "The system achieves production-grade accuracy with robust performance across various conditions.",
         "highlights": [
           "Polygon IoU: 0.92 for accurate geometric detection",
-          "mAP@50: 0.88 for instance segmentation quality",
+          "Detection mAP@50: 98.99% and mAP@75: 95.14%, as reported in the paper",
           "Vertex localization error: < 3.5 pixels mean deviation",
           "Occupancy accuracy: 95-97% using Dynamic Gap Analysis",
           "F1-score: 0.96 with nighttime consistency: ~93%",
@@ -2840,8 +2847,8 @@
             "value": "0.92"
           },
           {
-            "label": "mAP@50",
-            "value": "0.88"
+            "label": "Detection mAP@50",
+            "value": "98.99%"
           },
           {
             "label": "Vertex Localization Error",
@@ -3570,7 +3577,7 @@
         "AI/ML"
       ],
       "tagline": "Graph-based spatiotemporal activity classification",
-      "metric": "Accuracy: 99.99%",
+      "metric": "PAMAP2 Accuracy: 99.99%",
       "tags": [
         "GNN",
         "HAR",
@@ -3593,7 +3600,7 @@
         {
           "name": "Classification Accuracy",
           "value": "99.99%",
-          "description": "Primary metric across multiple activity counts (3, 5, 10, 25 classes)"
+          "description": "On PAMAP2, reported separately for the 3-, 5-, 10- and 25-activity subsets (99.98–99.99%)"
         },
         {
           "name": "F1-Score",
@@ -3657,9 +3664,9 @@
         "alt": "HAR-GCNN training pipeline diagram"
       },
       "results": {
-        "description": "HAR-GCNN achieved near-perfect performance even with severe missing-label conditions (66% labels masked). This demonstrates strong generalization, robust structural reasoning, and superior ability to model signal dependencies compared to sequence-based approaches.",
+        "description": "HAR-GCNN achieved near-perfect performance even with severe missing-label conditions (66% labels masked). This demonstrates strong generalization, robust structural reasoning, and superior ability to model signal dependencies compared to sequence-based approaches. These are near-ceiling scores on a single public dataset, so the per-subset table below reports each configuration separately.",
         "highlights": [
-          "99.99% accuracy on PAMAP2 dataset across all activity subsets",
+          "99.98–99.99% accuracy on the PAMAP2 dataset across all activity subsets",
           "99.99% F1-Score maintaining balanced precision and recall",
           "Outperformed Meta-MAE transformer-based masked autoencoder",
           "Surpassed CNN baseline (99.75% accuracy) with better robustness",

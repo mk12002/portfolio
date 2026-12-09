@@ -5,6 +5,8 @@
 import { posts } from './postsData'
 
 export const milestones = [
+  { type: 'release', date: '2026-12-09', title: 'Security Playground: 5 new in-browser tools — secrets scanner, typosquat check, GitHub Actions auditor, Dockerfile linter, SPF/DMARC analyzer', href: '/playground' },
+  { type: 'release', date: '2026-12-09', title: 'Security Engineering Toolkit v2: 33 tools, six new (secrets, SCA + SBOM, IaC, GitHub Actions, email, LLM injection) and every tool upgraded', href: '/projects/security-tools' },
   { type: 'milestone', date: '2026-09-24', title: 'Résumé refreshed — new detailed projects, publications, and Microsoft Azure certifications', href: '/resume' },
   { type: 'paper', date: '2026-09-24', title: 'Paper accepted: HybEx-Law — CINS 2026 (BITS Pilani Dubai Campus, UAE)', href: '/publications' },
   { type: 'release', date: '2026-08-25', title: 'Bulwark packaged for PyPI under the bulwark-* namespace', href: 'https://github.com/mk12002/Bulwark' },

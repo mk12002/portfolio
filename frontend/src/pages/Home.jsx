@@ -8,6 +8,8 @@ import StatsCounter from '../components/StatsCounter'
 import SEO from '../components/SEO'
 import { useProfile } from '../hooks/useApi'
 import { getUpdates } from '../data/updatesData'
+import projectsContent from '../data/projectsContent.json'
+import { posts } from '../data/postsData'
 
 // Lazy load the single heavy Three.js component
 const NodeGraph = lazy(() => import('../components/NodeGraph'))
@@ -26,12 +28,19 @@ const expertiseDetails = {
   'NLP': { description: 'Text analysis, legal AI & natural language understanding', icon: FaBrain },
 }
 
+// Metrics come from the project data (single source of truth) so the home page
+// can't drift from the project pages; titles/blurbs here are curated short copy.
+const projectList = projectsContent.projects || projectsContent
+const metricOf = (slug, segments) => {
+  const m = projectList.find((p) => p.slug === slug)?.metric || ''
+  return segments ? m.split(' · ').slice(0, segments).join(' · ') : m
+}
+
 const featuredProjects = [
   {
     slug: 'bastion',
     title: 'Bastion: Kubernetes RBAC Attack-Path Analyzer',
     description: 'Reads your Kubernetes manifests and tells you who can become cluster-admin, and how — modeling privilege escalation as a graph, not a checklist',
-    metric: '9 Charts · 47 Escalation Paths · 590+ Tests',
     tags: ['Kubernetes', 'RBAC', 'Privilege Escalation', 'Attack Paths'],
     color: 'audio',
     icon: FaProjectDiagram,
@@ -40,7 +49,6 @@ const featuredProjects = [
     slug: 'bulwark',
     title: 'Bulwark: Security Stack for Agentic AI',
     description: 'Three composable scanners that audit the whole AI-agent supply chain — pickle RCE, MCP risks, and agent excessive-agency — into one CycloneDX AI-BOM',
-    metric: '3 Tools · 14/14 Adversarial · 320 Tests',
     tags: ['AI Supply Chain', 'Pickle RCE', 'MCP Security', 'AI-BOM'],
     color: 'vision',
     icon: FaRobot,
@@ -49,7 +57,6 @@ const featuredProjects = [
     slug: 'lattice',
     title: 'Lattice: Post-Quantum Readiness Scanner',
     description: 'Builds a Cryptographic Bill of Materials, grades every asset for quantum + classical weakness, and emits a NIST post-quantum migration roadmap',
-    metric: '12 Languages · 171 Tests · 0 Deps',
     tags: ['Post-Quantum', 'CBOM', 'HNDL', 'NIST FIPS 203'],
     color: 'reasoning',
     icon: FaLock,
@@ -58,7 +65,6 @@ const featuredProjects = [
     slug: 'portcullis',
     title: 'Portcullis: CI/CD Pipeline Scanner',
     description: 'Static analyzer for GitHub Actions, GitLab CI, and Jenkins that ranks findings by whether attacker-controlled input can actually reach them',
-    metric: '3 Platforms · 66 Pipelines · 100/100 Self-Scan',
     tags: ['GitHub Actions', 'pwn-request', 'Taint Analysis', 'SARIF'],
     color: 'audio',
     icon: FaNetworkWired,
@@ -67,7 +73,6 @@ const featuredProjects = [
     slug: 'stowaway',
     title: 'Stowaway: Supply-Chain Integrity Scanner',
     description: 'Catches the no-CVE attacks — typosquatting, dependency confusion, install-hook malware — across npm, PyPI, Go, and Cargo, fully offline',
-    metric: '4 Ecosystems · 136 Tests · 0 False Positives',
     tags: ['Typosquatting', 'Dependency Confusion', 'Install Malware', 'Offline'],
     color: 'vision',
     icon: FaBug,
@@ -76,7 +81,6 @@ const featuredProjects = [
     slug: 'ir-siem-kql',
     title: 'Schema-Grounded NL→KQL for SIEM',
     description: 'An intermediate representation between natural language and KQL that cuts field hallucination in Sentinel detection rules from 93% to 13%',
-    metric: 'FVR 6.7% → 86.7% · 13× Fewer Hallucinations',
     tags: ['LLM', 'KQL / Sentinel', 'ASIM', 'Detection Engineering'],
     color: 'reasoning',
     icon: FaBrain,
@@ -340,7 +344,7 @@ function FeaturedProjects() {
       </motion.div>
 
       <div className="grid md:grid-cols-3 gap-6 mb-8">
-        {featuredProjects.map((project, i) => (
+        {featuredProjects.map((p) => ({ ...p, metric: metricOf(p.slug) })).map((project, i) => (
           <motion.div
             key={project.slug}
             initial={{ opacity: 0, y: 30 }}
@@ -400,11 +404,11 @@ function FeaturedProjects() {
 }
 
 const suiteTools = [
-  { slug: 'bastion', name: 'Bastion', icon: FaProjectDiagram, blurb: 'Kubernetes RBAC & pod-security attack paths — who can reach cluster-admin', metric: '47 paths · 9 charts' },
-  { slug: 'bulwark', name: 'Bulwark', icon: FaRobot, blurb: 'Agentic-AI supply chain — models, MCP servers, agent assemblies', metric: '3 tools · AI-BOM' },
-  { slug: 'lattice', name: 'Lattice', icon: FaLock, blurb: 'Post-quantum crypto readiness — a Cryptographic Bill of Materials', metric: '9 languages · 0 deps' },
-  { slug: 'portcullis', name: 'Portcullis', icon: FaNetworkWired, blurb: 'CI/CD pipeline security — GitHub Actions, GitLab CI, Jenkins', metric: '3 platforms' },
-  { slug: 'stowaway', name: 'Stowaway', icon: FaBug, blurb: 'Supply-chain integrity — typosquat, confusion, install-malware', metric: '4 ecosystems' },
+  { slug: 'bastion', name: 'Bastion', icon: FaProjectDiagram, blurb: 'Kubernetes RBAC & pod-security attack paths — who can reach cluster-admin', metric: metricOf('bastion', 2) },
+  { slug: 'bulwark', name: 'Bulwark', icon: FaRobot, blurb: 'Agentic-AI supply chain — models, MCP servers, agent assemblies', metric: metricOf('bulwark', 2) },
+  { slug: 'lattice', name: 'Lattice', icon: FaLock, blurb: 'Post-quantum crypto readiness — a Cryptographic Bill of Materials', metric: metricOf('lattice', 2) },
+  { slug: 'portcullis', name: 'Portcullis', icon: FaNetworkWired, blurb: 'CI/CD pipeline security — GitHub Actions, GitLab CI, Jenkins', metric: metricOf('portcullis', 2) },
+  { slug: 'stowaway', name: 'Stowaway', icon: FaBug, blurb: 'Supply-chain integrity — typosquat, confusion, install-malware', metric: metricOf('stowaway', 2) },
 ]
 
 const suitePrinciples = ['Offline', 'Deterministic', 'SARIF 2.1.0', '--fail-on CI gate', 'Defensive-only', 'Standards-based']
@@ -700,7 +704,7 @@ export default function Home() {
               ['5', 'open-source scanners'],
               ['1,350+', 'passing tests'],
               ['47', 'real escalation paths found'],
-              ['13', 'blog posts'],
+              [String(posts.length), 'blog posts'],
               ['5', 'research papers'],
             ].map(([n, label], i) => (
               <div key={label} className="flex items-center gap-2">

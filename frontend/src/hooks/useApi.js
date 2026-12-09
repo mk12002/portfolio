@@ -13,24 +13,37 @@ import {
   fallbackPosts,
 } from '../data/fallbackData'
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  timeout: 5000 // 5-second timeout — fall back to static data if exceeded
-})
+// The backend is optional; the bundled JSON is the real data source.
+// - Dev: talk to VITE_API_URL or the local Spring Boot server.
+// - Production: use the bundled data with NO network request, unless the
+//   backend is explicitly enabled with VITE_USE_API=true. If you enable it,
+//   add the API origin to connect-src in vercel.json's CSP, otherwise every
+//   request is CSP-blocked and logs a console error.
+const API_URL = import.meta.env.DEV
+  ? import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+  : import.meta.env.VITE_USE_API === 'true'
+    ? import.meta.env.VITE_API_URL || ''
+    : ''
+
+const api = API_URL
+  ? axios.create({
+      baseURL: API_URL,
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 5000, // fall back to static data if exceeded
+    })
+  : null
 
 /**
- * Generic hook: tries API, falls back to static data on error/timeout.
- * Guarantees the site always renders even without the backend.
+ * Generic hook: tries the API when one is configured, otherwise (or on
+ * error/timeout) serves the bundled data. The site always renders.
  */
 function useApiWithFallback(endpoint, fallbackData) {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [data, setData] = useState(api ? null : fallbackData)
+  const [loading, setLoading] = useState(!!api)
+  const [error] = useState(null)
 
   useEffect(() => {
+    if (!api) return
     api.get(endpoint)
       .then(res => setData(res.data))
       .catch(() => {
@@ -82,11 +95,3 @@ export function useReads() {
 export function usePosts() {
   return useApiWithFallback('/posts', fallbackPosts)
 }
-
-export async function submitContactForm(data) {
-  // Use a longer timeout for contact form submission to accommodate Render's cold start (can take ~50s)
-  const response = await api.post('/contact', data, { timeout: 60000 })
-  return response.data
-}
-
-export default api

@@ -13,6 +13,13 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    // Honeypot: the hidden "botcheck" field is invisible to people, so anything
+    // in it means a bot. Pretend success and send nothing.
+    if (e.target.elements.botcheck?.checked) {
+      toast.success(contactInfo?.successMessage || "Message sent — I'll get back to you soon!")
+      setFormData({ name: '', email: '', message: '' })
+      return
+    }
     setLoading(true)
 
     const to = contactInfo?.email || 'mohit.kr1103@gmail.com'
@@ -38,6 +45,7 @@ export default function Contact() {
             message: formData.message,
             subject: `Portfolio message from ${formData.name}`,
             from_name: 'Portfolio Contact Form',
+            botcheck: false,
           }),
         })
         const data = await res.json()
@@ -88,6 +96,8 @@ export default function Contact() {
           >
             <GlowCard glowColor="reasoning">
               <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Honeypot for bots (Web3Forms "botcheck"); hidden from people and assistive tech */}
+                <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div>
                   <label className="block text-sm font-medium mb-2">Name</label>
                   <input

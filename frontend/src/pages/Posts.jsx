@@ -5,7 +5,7 @@ import { FaArrowRight, FaClock, FaCalendar, FaLink, FaTrophy, FaGlobe, FaDev, Fa
 import { SiHashnode } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import SEO from '../components/SEO'
-import { posts as localPosts, postCategories } from '../data/postsData'
+import { posts as localPosts, postCategories, postCover } from '../data/postsData'
 
 const categories = postCategories
 
@@ -129,11 +129,7 @@ export default function Posts() {
                 >
                   {/* Post Cover */}
                   <div className="w-full h-48 bg-gradient-to-br from-vision/20 via-reasoning/20 to-audio/20 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
-                    {post.cover && (post.cover.startsWith('http') || post.cover.startsWith('/')) ? (
-                      <img src={post.cover} alt={post.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-lg" />
-                    ) : (
-                      <span className="text-6xl">{post.cover || '📝'}</span>
-                    )}
+                    <img src={postCover(post)} alt={post.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-lg" />
                   </div>
 
                   {/* Category & Date */}

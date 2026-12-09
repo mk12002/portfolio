@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { FaArrowLeft, FaCalendar, FaClock } from 'react-icons/fa'
 import SEO from '../components/SEO'
-import { getPost } from '../data/postsData'
+import { getPost, postCover } from '../data/postsData'
 
 const mdComponents = {
   h2: ({ children }) => <h2 className="text-2xl font-bold mt-10 mb-3 text-text">{children}</h2>,
@@ -84,7 +84,7 @@ export default function PostDetail() {
         keywords={post.tags?.join(', ')}
         pathname={`/posts/${post.slug}`}
         ogType="article"
-        ogImage={post.cover && (post.cover.startsWith('/') || post.cover.startsWith('http')) ? post.cover : '/og-image.png'}
+        ogImage={postCover(post)}
         article={{ publishedTime: post.date, section: post.category, tags: post.tags || [] }}
       />
       <article className="min-h-screen pt-28 pb-20 px-4">
@@ -106,9 +106,9 @@ export default function PostDetail() {
             </div>
           </motion.div>
 
-          {post.cover && (post.cover.startsWith('/') || post.cover.startsWith('http')) && (
+          {(
             <motion.img
-              src={post.cover}
+              src={postCover(post)}
               alt={post.title}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}

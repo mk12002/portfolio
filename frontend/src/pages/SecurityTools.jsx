@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FaArrowLeft, FaGithub, FaShieldAlt, FaChevronDown, FaChevronUp, FaTerminal, FaExclamationTriangle, FaCheckCircle, FaRocket, FaLock, FaBug, FaCloud, FaSearch } from 'react-icons/fa'
+import { FaArrowLeft, FaGithub, FaShieldAlt, FaChevronDown, FaChevronUp, FaTerminal, FaExclamationTriangle, FaCheckCircle, FaRocket, FaLock, FaBug, FaCloud, FaSearch, FaBoxOpen, FaRobot } from 'react-icons/fa'
 import SEO from '../components/SEO'
 import { heroData, principles, domains, tools, valueProposition, ethicsStatement } from '../data/securityToolsData'
 
@@ -34,9 +34,9 @@ function TerminalBlock({ title, children }) {
 }
 
 function ToolCard({ tool, isActive, onToggle }) {
-  const domainIcons = { web: <FaBug className="text-green-400" />, iam: <FaLock className="text-purple-400" />, cloud: <FaCloud className="text-blue-400" />, 'blue-team': <FaShieldAlt className="text-pink-400" />, crypto: <FaLock className="text-amber-400" /> }
-  const domainLabels = { web: 'Web AppSec', iam: 'Identity & Access', cloud: 'Cloud & Infra', 'blue-team': 'Blue Team', crypto: 'Cryptography' }
-  const domainColors = { web: '#34d399', iam: '#a78bfa', cloud: '#60a5fa', 'blue-team': '#f472b6', crypto: '#fbbf24' }
+  const domainIcons = { web: <FaBug className="text-green-400" />, iam: <FaLock className="text-purple-400" />, cloud: <FaCloud className="text-blue-400" />, 'blue-team': <FaShieldAlt className="text-pink-400" />, crypto: <FaLock className="text-amber-400" />, 'supply-chain': <FaBoxOpen className="text-orange-400" />, ai: <FaRobot className="text-cyan-400" /> }
+  const domainLabels = { web: 'Web AppSec', iam: 'Identity & Access', cloud: 'Cloud & Infra', 'blue-team': 'Blue Team', crypto: 'Cryptography', 'supply-chain': 'Supply Chain', ai: 'AI / LLM' }
+  const domainColors = { web: '#34d399', iam: '#a78bfa', cloud: '#60a5fa', 'blue-team': '#f472b6', crypto: '#fbbf24', 'supply-chain': '#fb923c', ai: '#22d3ee' }
   const color = domainColors[tool.domain]
 
   return (
@@ -44,7 +44,7 @@ function ToolCard({ tool, isActive, onToggle }) {
       <button onClick={onToggle} className="w-full text-left p-5 flex items-center gap-4 group">
         <span className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold font-mono text-lg" style={{ backgroundColor: color + '15', color, border: `1px solid ${color}30` }}>{tool.num}</span>
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold text-white group-hover:text-green-400 transition-colors truncate">{tool.title}</h3>
+          <h3 className="text-lg font-semibold text-white group-hover:text-green-400 transition-colors truncate">{tool.title}{tool.isNew && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/30">New in v2</span>}</h3>
           <p className="text-sm text-gray-400 truncate">{tool.purpose}</p>
         </div>
         <span className="flex items-center gap-2 text-xs px-2 py-1 rounded-full flex-shrink-0" style={{ backgroundColor: color + '15', color }}>{domainIcons[tool.domain]} {domainLabels[tool.domain]}</span>
@@ -96,10 +96,23 @@ function ToolCard({ tool, isActive, onToggle }) {
                   <ul className="space-y-1">{tool.roadmap.map((r, i) => <li key={i} className="text-xs text-gray-400 flex items-start gap-1.5"><FaRocket className="text-blue-500 mt-0.5 flex-shrink-0" />{r}</li>)}</ul>
                 </div>
               </div>
-              {/* GitHub folder link */}
+              {tool.v2Changes && tool.v2Changes.length > 0 && (
+                <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/20">
+                  <h5 className="text-xs font-semibold uppercase text-green-400 mb-2">What changed in v2</h5>
+                  <ul className="space-y-1">{tool.v2Changes.map((c, i) => <li key={i} className="text-xs text-gray-400 flex items-start gap-1.5"><FaCheckCircle className="text-green-500 mt-0.5 flex-shrink-0" />{c}</li>)}</ul>
+                </div>
+              )}
+              {/* Links: browser demo (if any) + source */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {tool.playgroundId && (
+                <Link to={`/playground?tool=${tool.playgroundId}`} className="inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors">
+                  <FaTerminal /> Try it in your browser
+                </Link>
+              )}
               <a href={`https://github.com/mk12002/Security-tools/tree/main/${tool.folder}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-green-400 transition-colors">
                 <FaGithub /> View source: {tool.folder}/
               </a>
+              </div>
             </div>
           </motion.div>
         )}
@@ -125,6 +138,15 @@ export default function SecurityTools() {
   const expandAll = () => setActiveTools(new Set(tools.map(t => t.id)))
   const collapseAll = () => setActiveTools(new Set())
 
+  // Deep link: /projects/security-tools#tool-<id> opens and scrolls to that card.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.replace(/^#tool-/, ''))
+    if (!id || !tools.some((t) => t.id === id)) return
+    setActiveTools((prev) => new Set([...prev, id]))
+    const timer = setTimeout(() => document.getElementById(`tool-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+    return () => clearTimeout(timer)
+  }, [])
+
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) setActiveTocSection(e.target.id) })
@@ -141,6 +163,7 @@ export default function SecurityTools() {
   const tocItems = [
     { id: 'sec-overview', label: '📋 Overview' },
     { id: 'sec-principles', label: '⚙️ Principles' },
+    { id: 'sec-lifecycle', label: '🧭 Where Each Tool Runs' },
     { id: 'sec-domains', label: '🗺️ Domain Map' },
     ...tools.map(t => ({ id: `tool-${t.id}`, label: `${t.num}. ${t.title}` })),
     { id: 'sec-value', label: '💎 Value Proposition' },
@@ -149,7 +172,7 @@ export default function SecurityTools() {
 
   return (
     <>
-      <SEO title="Security Tools | Mohit Kumar — Security Engineering Portfolio" description="27 CLI-driven security assessment tools across AppSec, IAM, Cloud, Cryptography, and Detection Engineering" pathname="/projects/security-tools" />
+      <SEO title="Security Tools | Mohit Kumar — Security Engineering Portfolio" description={`${tools.length} CLI-driven security tools across AppSec, IAM, cloud, supply chain, AI/LLM security, cryptography and detection engineering`} pathname="/projects/security-tools" />
       <div className="min-h-screen pt-24 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back link */}
@@ -164,7 +187,7 @@ export default function SecurityTools() {
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/30 uppercase tracking-wider">Security Engineering</span>
-                  <span className="px-3 py-1 rounded-full text-xs bg-white/10 text-gray-400">27 Tools · Python · CLI</span>
+                  <span className="px-3 py-1 rounded-full text-xs bg-white/10 text-gray-400">{tools.length} Tools · Python · CLI · v2</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">{heroData.title}</h1>
                 <p className="text-lg text-gray-400 max-w-3xl mb-6">{heroData.subtitle}</p>
@@ -240,6 +263,16 @@ export default function SecurityTools() {
                     </motion.div>
                   ))}
                 </div>
+              </section>
+
+              {/* LIFECYCLE DIAGRAM */}
+              <section id="sec-lifecycle" data-toc-section>
+                <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3"><span className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">🧭</span> Where Each Tool Runs</h2>
+                <p className="text-sm text-gray-400 mb-4">From the first commit to incident response: every tool mapped to the stage of the software lifecycle it protects.</p>
+                <a href="/projects/security-tools/sdlc-coverage.png" target="_blank" rel="noopener noreferrer" className="block rounded-xl overflow-hidden border border-white/10 hover:border-green-500/40 transition-colors">
+                  <img src="/projects/security-tools/sdlc-coverage.png" alt={`Diagram: the ${tools.length} toolkit tools arranged by lifecycle stage, from code and commit through CI/CD, dependencies, infrastructure, the running app, external exposure, and detection and response`} loading="lazy" decoding="async" className="w-full h-auto" />
+                </a>
+                <p className="text-xs text-gray-500 mt-2">Click to open full size.</p>
               </section>
 
               {/* DOMAIN MAP */}

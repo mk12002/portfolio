@@ -18,7 +18,18 @@ const categoryColors = {
 // Projects after this slug are grouped into "Older Work"
 const OLDER_WORK_AFTER = 'security-tools'
 
+// Card thumbnail: an explicit `thumbnail` (fills the frame), else the project's
+// main diagram (letterboxed on white), else its branded card from
+// scripts/generate-cards.mjs.
+const THUMB_KEYS = ['systemArchitectureDiagram', 'architectureDiagram', 'systemWorkflowDiagram', 'flowDiagram', 'fullPipelineDiagram', 'modelArchitectureDiagram']
+function projectThumb(project) {
+  if (project.thumbnail) return { src: project.thumbnail, diagram: false }
+  for (const k of THUMB_KEYS) if (project[k]?.src) return { src: project[k].src, diagram: true }
+  return { src: `/og/projects/${project.slug}.png`, diagram: false }
+}
+
 function ProjectCard({ project, i }) {
+  const thumb = projectThumb(project)
   return (
     <GlowCard
       key={project.slug}
@@ -26,6 +37,11 @@ function ProjectCard({ project, i }) {
       delay={i * 0.1}
       className="flex flex-col h-full"
     >
+      <Link to={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true"
+        className="block -mx-1 -mt-1 mb-4 aspect-[16/9] rounded-lg overflow-hidden border border-white/10 bg-[#0b0f17]">
+        <img src={encodeURI(thumb.src)} alt="" loading="lazy" decoding="async"
+          className={`w-full h-full transition-transform duration-300 hover:scale-[1.03] ${thumb.diagram ? 'object-contain p-2 bg-white/[0.97]' : 'object-cover'}`} />
+      </Link>
       <div className="flex items-start justify-between mb-4">
         <span className={`px-3 py-1 rounded-full text-xs font-medium bg-${categoryColors[project.category] || 'reasoning'}/20 text-${categoryColors[project.category] || 'reasoning'}`}>
           {project.category}

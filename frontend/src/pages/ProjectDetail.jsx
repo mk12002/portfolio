@@ -6,24 +6,6 @@ import TableBlock from '../components/TableBlock'
 import SEO from '../components/SEO'
 import { useProjects } from '../hooks/useApi'
 
-// Pick the first raster (non-SVG) image in a project for a social-share card;
-// SVGs don't render in OG/Twitter previews, so fall back to the site default.
-function firstRasterImage(project) {
-  const exts = ['.png', '.jpg', '.jpeg', '.webp']
-  let found = null
-  const walk = (o) => {
-    if (found || !o || typeof o !== 'object') return
-    if (Array.isArray(o)) return o.forEach(walk)
-    if (typeof o.src === 'string' && exts.some((e) => o.src.toLowerCase().endsWith(e))) {
-      found = o.src
-      return
-    }
-    Object.values(o).forEach(walk)
-  }
-  walk(project)
-  return found
-}
-
 export default function ProjectDetail() {
   const { slug } = useParams()
   const { data, loading } = useProjects()
@@ -54,7 +36,8 @@ export default function ProjectDetail() {
   const metaKeywords = [project.category, ...(project.categories || []), ...(project.tags || []), 'Mohit Kumar']
     .filter(Boolean)
     .join(', ')
-  const ogImage = firstRasterImage(project) || '/og-image.png'
+  // Branded share card from scripts/generate-cards.mjs (every project has one).
+  const ogImage = `/og/projects/${project.slug}.png`
 
   return (
     <>
@@ -1374,7 +1357,7 @@ export default function ProjectDetail() {
                   <ul className="space-y-3">
                     {project.suggestedOutcomes.map((outcome, i) => (
                       <li key={i} className="flex items-start gap-3 text-gray-300">
-                        <span className="text-vision font-bold">-></span>
+                        <span className="text-vision font-bold">{'->'}</span>
                         <span>{outcome}</span>
                       </li>
                     ))}

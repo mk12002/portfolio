@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   FaSearch, FaHome, FaProjectDiagram, FaShieldAlt, FaPenFancy, FaBriefcase, FaFileAlt,
   FaCertificate, FaEnvelope, FaFlag, FaToolbox, FaExternalLinkAlt, FaArrowRight,
+  FaPlay, FaCalendarAlt, FaSearchPlus,
 } from 'react-icons/fa'
 import projectsContent from '../data/projectsContent.json'
 import { posts } from '../data/postsData'
@@ -12,11 +13,14 @@ const PAGE_ITEMS = [
   { label: 'Home', to: '/', icon: FaHome, group: 'Pages' },
   { label: 'Projects', to: '/projects', icon: FaProjectDiagram, group: 'Pages' },
   { label: 'Security Playground', to: '/playground', icon: FaShieldAlt, group: 'Pages' },
+  { label: 'Try the Scanners (Demos)', to: '/demos', icon: FaPlay, group: 'Pages' },
+  { label: 'Case Study: argo-cd → cluster-admin', to: '/case-study', icon: FaSearchPlus, group: 'Pages' },
   { label: 'Blog', to: '/posts', icon: FaPenFancy, group: 'Pages' },
   { label: 'Experience', to: '/experiences', icon: FaBriefcase, group: 'Pages' },
   { label: 'Resume', to: '/resume', icon: FaFileAlt, group: 'Pages' },
   { label: 'Certificates', to: '/certificates', icon: FaCertificate, group: 'Pages' },
   { label: 'Publications', to: '/publications', icon: FaFileAlt, group: 'Pages' },
+  { label: 'Events', to: '/events', icon: FaCalendarAlt, group: 'Pages' },
   { label: 'Tech Stack', to: '/uses', icon: FaToolbox, group: 'Pages' },
   { label: 'Contact', to: '/contact', icon: FaEnvelope, group: 'Pages' },
   { label: 'CTF Challenge', to: '/ctf', icon: FaFlag, group: 'Pages' },

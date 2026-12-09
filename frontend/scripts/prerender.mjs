@@ -11,7 +11,7 @@
 //
 // Runs as `postbuild`. Requires Vercel `cleanUrls: true` so /projects serves
 // dist/projects/index.html at the filesystem step, before the SPA rewrite.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,8 +34,15 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const abs = (u) => (!u ? DEFAULT_OG : u.startsWith('http') ? u : `${SITE}${u}`)
 
-// og image = first raster (non-SVG) image in a project, else the default card
+// Branded 1200x630 share cards made by scripts/generate-cards.mjs (committed
+// under public/og/, copied into dist/). Returns the absolute URL, or null.
+const card = (path) => (existsSync(join(dist, path)) ? abs(path) : null)
+
+// og image = the project's share card, else its first raster (non-SVG) image,
+// else the default card
 function ogFor(project) {
+  const generated = card(`/og/projects/${project.slug}.png`)
+  if (generated) return generated
   const exts = ['.png', '.jpg', '.jpeg', '.webp']
   let found = null
   const walk = (o) => {
@@ -73,7 +80,7 @@ function render({ route, title, description, ogImage = DEFAULT_OG, body = '', ca
   html = setMeta(html, 'name', 'twitter:image', ogImage)
   // og:image dimensions are only guaranteed for the default 1200x630 card; strip
   // them for arbitrary per-page images so we never declare a size we can't back.
-  if (ogImage !== DEFAULT_OG) {
+  if (ogImage !== DEFAULT_OG && !ogImage.startsWith(`${SITE}/og/`)) {
     html = html.replace(/\s*<meta property="og:image:width"[^>]*>/i, '')
       .replace(/\s*<meta property="og:image:height"[^>]*>/i, '')
   }
@@ -124,7 +131,7 @@ pages.push({
   route: '/',
   title: 'Mohit Kumar | Security Engineer — AI for Security & Security for AI',
   description: 'Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Bulwark, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research.',
-  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 1,350+ passing tests · 47 real escalation paths found · 13 blog posts · 5 research papers.</p>${P([profile.shortIntro, profile.longIntro])}
+  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 1,350+ passing tests · 47 real escalation paths found · ${posts.length} blog posts · 5 research papers.</p>${P([profile.shortIntro, profile.longIntro])}
     <h2>Featured Projects</h2>${li(projects.slice(0, 6).map((p) => `<a href="/projects/${p.slug}"><strong>${esc(p.title)}</strong></a> — ${esc(p.tagline || p.description || '')}`))}
     <p><a href="/projects">All projects</a> · <a href="/experiences">Experience</a> · <a href="/posts">Blog</a> · <a href="/resume">Resume</a></p>`,
 })
@@ -176,7 +183,7 @@ pages.push({
 // Post detail pages
 for (const post of posts) {
   const isExternal = !!post.url
-  const cover = post.cover && (post.cover.startsWith('http') || post.cover.startsWith('/')) ? abs(post.cover) : DEFAULT_OG
+  const cover = post.cover && (post.cover.startsWith('http') || post.cover.startsWith('/')) ? abs(post.cover) : card(`/og/posts/${post.slug}.png`) || DEFAULT_OG
   // Externally-hosted posts are thin stubs — point their canonical at the
   // original so ranking consolidates there, and keep them out of the sitemap.
   const jsonLd = isExternal ? null : {
@@ -244,7 +251,7 @@ const utility = [
   ['/events', 'Events & Activities | Mohit Kumar', 'Hackathons, workshops, and leadership activities.'],
   ['/uses', 'Uses | Mohit Kumar', 'The tools, hardware, and software I use day to day.'],
   ['/contact', 'Contact | Mohit Kumar', 'Get in touch for collaboration on security and AI.'],
-  ['/playground', 'Security Playground | Mohit Kumar', '18 interactive, in-browser security tools — a pickle-RCE inspector, prompt-injection tester, AI-BOM inspector, JWT, hashing, CSP, IOC defang, entropy, and more.'],
+  ['/playground', 'Security Playground | Mohit Kumar', '23 interactive, in-browser security tools — a pickle-RCE inspector, prompt-injection tester, AI-BOM inspector, secrets scanner, GitHub Actions auditor, Dockerfile linter, SPF/DMARC analyzer, JWT, hashing, CSP, IOC defang, entropy, and more.'],
   ['/demos', 'Try the Scanners | Mohit Kumar', 'Run my open-source scanners live in your browser: Bastion finds Kubernetes RBAC escalation paths to cluster-admin; Stowaway flags dependency typosquats and confusion. Client-side, nothing leaves your browser.'],
   ['/ctf', 'Mini CTF | Mohit Kumar', 'A tiny capture-the-flag with three security challenges.'],
 ]
@@ -262,6 +269,8 @@ const MIN_TEXT = 60
 let n = 0
 const seen = new Set()
 for (const page of pages) {
+  // Pages without their own image get their section's share card, if one exists.
+  if (!page.ogImage && page.route !== '/') page.ogImage = card(`/og/pages/${page.route.slice(1)}.png`) || DEFAULT_OG
   if (seen.has(page.route)) throw new Error(`[prerender] duplicate route in list: ${page.route}`)
   seen.add(page.route)
   const text = (page.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
