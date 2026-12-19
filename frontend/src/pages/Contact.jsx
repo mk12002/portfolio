@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { toast } from 'react-toastify'
 import { FaPaperPlane, FaEnvelope, FaMapMarkerAlt, FaGithub, FaLinkedin, FaInstagram, FaTwitter, FaDev } from 'react-icons/fa'
-import { SiHashnode } from 'react-icons/si'
+import { SiHashnode, SiHuggingface, SiOrcid } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import { useContactInfo } from '../hooks/useApi'
 
@@ -187,11 +187,12 @@ export default function Contact() {
 
             <GlowCard glowColor="reasoning">
               <h3 className="font-semibold mb-4">Connect on Social</h3>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-4">
                 <a
                   href="https://github.com/mk12002"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="GitHub"
                   className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
                 >
                   <FaGithub size={24} />
@@ -233,9 +234,28 @@ export default function Contact() {
                   <SiHashnode size={22} />
                 </a>
                 <a
+                  href="https://huggingface.co/mk12002"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Hugging Face"
+                  className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
+                >
+                  <SiHuggingface size={22} />
+                </a>
+                <a
+                  href="https://orcid.org/0009-0001-6632-4193"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ORCID"
+                  className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
+                >
+                  <SiOrcid size={22} />
+                </a>
+                <a
                   href="https://www.instagram.com/mohit__kr_/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Instagram"
                   className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-reasoning hover:bg-white/10 transition-all"
                 >
                   <FaInstagram size={24} />

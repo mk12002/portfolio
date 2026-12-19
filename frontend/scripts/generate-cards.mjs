@@ -92,7 +92,7 @@ for (const post of posts) {
 }
 
 const pages = [
-  ['projects', 'Portfolio', 'Projects', 'Open-source security tooling, AI/ML systems and research.', ['Bastion', 'Bulwark', 'Lattice', 'Portcullis']],
+  ['projects', 'Portfolio', 'Projects', 'Open-source security tooling, AI/ML systems and research.', ['Bastion', 'Hornwork', 'Lattice', 'Portcullis']],
   ['posts', 'Blog', 'Blog & Insights', 'Writing on AI security, supply chain, detection engineering and AppSec.', ['AI Security', 'Supply Chain', 'AppSec']],
   ['playground', 'Interactive', 'Security Playground', 'In-browser security tools: nothing you type leaves your browser.', ['Secrets', 'GitHub Actions', 'JWT', 'Prompt Injection']],
   ['demos', 'Interactive', 'Try the Scanners', 'Run Bastion and Stowaway live in your browser.', ['Kubernetes RBAC', 'Typosquats', 'Client-side']],

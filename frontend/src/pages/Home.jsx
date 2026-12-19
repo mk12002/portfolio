@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaGithub, FaLinkedin, FaInstagram, FaTwitter, FaEnvelope, FaDownload, FaArrowRight, FaUser, FaShieldAlt, FaLock, FaBrain, FaRobot, FaEye, FaNetworkWired, FaProjectDiagram, FaSearch, FaTerminal, FaBug, FaServer, FaClock, FaNewspaper, FaRocket, FaFileAlt, FaCertificate, FaBolt } from 'react-icons/fa'
+import { SiOrcid } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import TerminalHero from '../components/TerminalHero'
 import StatsCounter from '../components/StatsCounter'
@@ -47,8 +48,8 @@ const featuredProjects = [
   },
   {
     slug: 'bulwark',
-    title: 'Bulwark: Security Stack for Agentic AI',
-    description: 'Three composable scanners that audit the whole AI-agent supply chain — pickle RCE, MCP risks, and agent excessive-agency — into one CycloneDX AI-BOM',
+    title: 'Hornwork: Security Stack for Agentic AI',
+    description: 'Three composable scanners that audit the whole AI-agent supply chain — models, MCP servers, skills and excessive agency — into one CycloneDX AI-BOM. On PyPI as hornwork',
     tags: ['AI Supply Chain', 'Pickle RCE', 'MCP Security', 'AI-BOM'],
     color: 'vision',
     icon: FaRobot,
@@ -156,11 +157,12 @@ function ProfilePicture({ profilePicture }) {
 }
 
 function relativeDate(dateStr) {
+  // Compare calendar days in the viewer's timezone; a date that is still
+  // "tomorrow" for them counts as today.
   const now = new Date()
-  const d = new Date(dateStr)
-  const diffMs = now - d
-  const diffDays = Math.floor(diffMs / 86400000)
-  if (diffDays === 0) return 'Today'
+  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number)
+  const diffDays = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000)
+  if (diffDays <= 0) return 'Today'
   if (diffDays === 1) return 'Yesterday'
   if (diffDays < 7) return `${diffDays} days ago`
   if (diffDays < 14) return '1 week ago'
@@ -405,9 +407,9 @@ function FeaturedProjects() {
 
 const suiteTools = [
   { slug: 'bastion', name: 'Bastion', icon: FaProjectDiagram, blurb: 'Kubernetes RBAC & pod-security attack paths — who can reach cluster-admin', metric: metricOf('bastion', 2) },
-  { slug: 'bulwark', name: 'Bulwark', icon: FaRobot, blurb: 'Agentic-AI supply chain — models, MCP servers, agent assemblies', metric: metricOf('bulwark', 2) },
+  { slug: 'bulwark', name: 'Hornwork', icon: FaRobot, blurb: 'Agentic-AI supply chain — models, MCP servers, skills, agent configs', metric: metricOf('bulwark', 2) },
   { slug: 'lattice', name: 'Lattice', icon: FaLock, blurb: 'Post-quantum crypto readiness — a Cryptographic Bill of Materials', metric: metricOf('lattice', 2) },
-  { slug: 'portcullis', name: 'Portcullis', icon: FaNetworkWired, blurb: 'CI/CD pipeline security — GitHub Actions, GitLab CI, Jenkins', metric: metricOf('portcullis', 2) },
+  { slug: 'portcullis', name: 'Portcullis', icon: FaNetworkWired, blurb: 'CI/CD attack paths — GitHub, GitLab, Jenkins, Azure, Forgejo', metric: metricOf('portcullis', 2) },
   { slug: 'stowaway', name: 'Stowaway', icon: FaBug, blurb: 'Supply-chain integrity — typosquat, confusion, install-malware', metric: metricOf('stowaway', 2) },
 ]
 
@@ -467,7 +469,7 @@ function SecuritySuite() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-500">
               <span><span className="text-gray-200 font-semibold">5</span> open-source scanners</span>
-              <span><span className="text-gray-200 font-semibold">1,350+</span> passing tests</span>
+              <span><span className="text-gray-200 font-semibold">3,600+</span> automated tests</span>
               <span><span className="text-gray-200 font-semibold">0–1</span> runtime dependencies</span>
               <span><span className="text-gray-200 font-semibold">Apache-2.0 / MIT</span></span>
             </div>
@@ -565,8 +567,8 @@ export default function Home() {
     <>
       <SEO
         title="Mohit Kumar | Security Engineer — AI for Security & Security for AI"
-        description="Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Bulwark, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research."
-        keywords="Security Engineer, Cybersecurity Engineer, AI for Security, Security for AI, AI Supply Chain Security, VAPT, SOC, Detection Engineering, Adversarial ML, Bulwark, Bastion, Lattice, Portcullis, Stowaway, Mohit Kumar"
+        description="Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Hornwork, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research."
+        keywords="Security Engineer, Cybersecurity Engineer, AI for Security, Security for AI, AI Supply Chain Security, VAPT, SOC, Detection Engineering, Adversarial ML, Hornwork, Bastion, Lattice, Portcullis, Stowaway, Mohit Kumar"
         pathname="/"
       />
       <div className="min-h-screen pt-20 relative overflow-hidden">
@@ -662,6 +664,7 @@ export default function Home() {
                   { href: profile?.socialLinks?.github || '#', icon: FaGithub, color: 'hover:text-vision', label: 'GitHub' },
                   { href: profile?.socialLinks?.linkedin || '#', icon: FaLinkedin, color: 'hover:text-vision', label: 'LinkedIn' },
                   { href: profile?.socialLinks?.twitter || 'https://x.com/mohitkr111', icon: FaTwitter, color: 'hover:text-vision', label: 'X (Twitter)' },
+                  { href: profile?.socialLinks?.orcid || 'https://orcid.org/0009-0001-6632-4193', icon: SiOrcid, color: 'hover:text-vision', label: 'ORCID' },
                   { href: profile?.socialLinks?.instagram || '#', icon: FaInstagram, color: 'hover:text-reasoning', label: 'Instagram' },
                   { href: profile?.socialLinks?.email || 'mailto:mohit.kr1103@gmail.com', icon: FaEnvelope, color: 'hover:text-audio', label: 'Email' }
                 ].map((social) => (
@@ -702,8 +705,8 @@ export default function Home() {
           >
             {[
               ['5', 'open-source scanners'],
-              ['1,350+', 'passing tests'],
-              ['47', 'real escalation paths found'],
+              ['3,600+', 'automated tests'],
+              ['72', 'real escalation paths found'],
               [String(posts.length), 'blog posts'],
               ['5', 'research papers'],
             ].map(([n, label], i) => (

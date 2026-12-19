@@ -30,7 +30,7 @@ const ROLE_TRACKS = [
     title: 'AI / ML Security',
     blurb: "Securing models, agents, and the ML supply chain — the work I already ship in the open.",
     titles: ['AI Security Engineer', 'ML Security Engineer', 'Security Research (AI)'],
-    proof: { label: 'Bulwark — the security stack for agentic AI', to: '/projects/bulwark' },
+    proof: { label: 'Hornwork — the security stack for agentic AI', to: '/projects/bulwark' },
   },
   {
     icon: FaShieldAlt,

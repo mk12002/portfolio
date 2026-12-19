@@ -7,7 +7,7 @@ const terminalLines = [
     { type: 'command', text: 'root@kali:~# cat /etc/mission' },
     { type: 'result', text: '→ Defend with AI. Secure the AI that defends.' },
     { type: 'command', text: 'root@kali:~# ls ~/open-source/security-suite/' },
-    { type: 'result', text: '→ bulwark  bastion  lattice  portcullis  stowaway   (5 scanners · 1,350+ tests)' },
+    { type: 'result', text: '→ hornwork  bastion  lattice  portcullis  stowaway   (5 scanners · 3,600+ tests)' },
     { type: 'command', text: 'root@kali:~# nmap -sV portfolio' },
     { type: 'result', text: '→ PORT 443/tcp OPEN — 18 projects | 5 papers | 14 certs' },
     { type: 'command', text: 'root@kali:~# cat focus.conf' },

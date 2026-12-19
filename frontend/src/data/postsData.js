@@ -88,7 +88,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/owasp-llm-top10-2026.png',
     url: 'https://dev.to/mohit_kumar1/the-owasp-llm-top-10-2026-is-not-a-vulnerability-list-its-a-blast-radius-document-1j6o',
     source: 'dev.to · originally on Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark (Warden)' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork (Keepward)' },
   },
   {
     slug: 'ai-bill-of-materials',
@@ -102,7 +102,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/ai-bill-of-materials.png',
     url: 'https://dev.to/mohit_kumar1/you-cant-govern-what-you-cant-see-building-an-ai-bill-of-materials-1e3a',
     source: 'dev.to · originally on Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark (Manifest)' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork (Muniment)' },
   },
   {
     slug: 'ai-agent-excessive-agency',
@@ -116,7 +116,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/ai-agent-excessive-agency.png',
     url: 'https://dev.to/mohit_kumar1/your-ai-agent-has-too-much-power-auditing-excessive-agency-24ih',
     source: 'dev.to · originally on Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark (Warden)' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork (Keepward)' },
   },
   {
     slug: 'ml-model-pickle-rce',
@@ -130,7 +130,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/pickle-rce-scanner.png',
     url: 'https://mohitkumar1.hashnode.dev/ml-model-pickle-rce-scanner',
     source: 'Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark (Airlock)' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork (Bartizan)' },
   },
   {
     slug: 'benchmark-inflating-its-own-score',
@@ -150,7 +150,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     slug: 'security-stack-for-ai-agents',
     title: "I Built a Security Stack for AI Agents — Here's the Architecture",
     excerpt:
-      "Airlock scans the parts. Warden scans the assembly. Manifest inventories it. How Bulwark's three-tool security suite inspects the uninspected AI supply chain — models, packages, and agentic pipelines — before they ever reach production.",
+      "Airlock scans the parts. Warden scans the assembly. Manifest inventories it. How Bulwark's three-tool security suite inspects the uninspected AI supply chain — models, packages, and agentic pipelines — before they ever reach production. (Bulwark is now Hornwork; its tools are now Bartizan, Keepward and Muniment.)",
     category: 'AI Security',
     date: '2026-07-27',
     readTime: '8 min read',
@@ -158,7 +158,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/security-stack-for-ai-agents.png',
     url: 'https://dev.to/mohit_kumar1/i-built-a-security-stack-for-ai-agents-heres-the-architecture-219c',
     source: 'dev.to · originally on Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork' },
   },
   {
     slug: 'ai-assistant-downloads-code-from-strangers',
@@ -172,7 +172,7 @@ The full breakdown of all 33 tools is on the [toolkit page](/projects/security-t
     cover: '/posts/ai-assistant-downloads-code.png',
     url: 'https://dev.to/mohit_kumar1/your-ai-assistant-downloads-code-from-strangers-heres-why-thats-a-problem-2cpf',
     source: 'dev.to · originally on Hashnode',
-    relatedProject: { slug: 'bulwark', title: 'Bulwark' },
+    relatedProject: { slug: 'bulwark', title: 'Hornwork' },
   },
   {
     slug: 'ai-control-of-a-stadium-on-a-leash',

@@ -130,8 +130,8 @@ const ROLE = 'Security Engineer · AI for Security & Security for AI'
 pages.push({
   route: '/',
   title: 'Mohit Kumar | Security Engineer — AI for Security & Security for AI',
-  description: 'Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Bulwark, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research.',
-  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 1,350+ passing tests · 47 real escalation paths found · ${posts.length} blog posts · 5 research papers.</p>${P([profile.shortIntro, profile.longIntro])}
+  description: 'Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Hornwork, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research.',
+  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 3,600+ automated tests · 72 real escalation paths found · ${posts.length} blog posts · 5 research papers.</p>${P([profile.shortIntro, profile.longIntro])}
     <h2>Featured Projects</h2>${li(projects.slice(0, 6).map((p) => `<a href="/projects/${p.slug}"><strong>${esc(p.title)}</strong></a> — ${esc(p.tagline || p.description || '')}`))}
     <p><a href="/projects">All projects</a> · <a href="/experiences">Experience</a> · <a href="/posts">Blog</a> · <a href="/resume">Resume</a></p>`,
 })
@@ -140,7 +140,7 @@ pages.push({
 pages.push({
   route: '/projects',
   title: 'Projects | Mohit Kumar — Cybersecurity & AI/ML Portfolio',
-  description: 'Security tooling and AI/ML projects: Bulwark, Bastion, Lattice, Portcullis, Stowaway, Schema-Grounded NL→KQL, Agentic Email Security, HybEx-Law, and more.',
+  description: 'Security tooling and AI/ML projects: Hornwork, Bastion, Lattice, Portcullis, Stowaway, Schema-Grounded NL→KQL, Agentic Email Security, HybEx-Law, and more.',
   body: `<h1>Projects</h1>${projects.map((p) => `<section><h2><a href="/projects/${p.slug}">${esc(p.title)}</a></h2>${P([p.tagline, p.metric])}<p>${esc(p.category || '')}${p.tags ? ' · ' + esc(p.tags.slice(0, 6).join(', ')) : ''}</p></section>`).join('')}`,
 })
 
@@ -159,7 +159,10 @@ for (const p of projects) {
       ${rigor.length ? `<h2>Engineering rigor</h2>${li(rigor)}` : ''}
       ${p.techStack ? `<h2>Tech stack</h2><p>${esc((p.techStack || []).join(', '))}</p>` : ''}
       ${roadmap.length ? `<h2>Roadmap</h2>${li(roadmap)}` : ''}
+      ${p.installCommand ? `<p>Install: <code>${esc(p.installCommand)}</code></p>` : ''}
       ${p.githubUrl ? `<p><a href="${esc(p.githubUrl)}">View on GitHub</a></p>` : ''}
+      ${p.liveUrl ? `<p><a href="${esc(p.liveUrl)}">Live demo</a></p>` : ''}
+      ${Array.isArray(p.links) && p.links.length ? li(p.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`)) : ''}
       <p><a href="/projects">← All projects</a></p>`,
   })
 }
@@ -240,7 +243,7 @@ pages.push({
   description: 'A vuln-report walkthrough: how my open-source scanner Bastion found argo-cd’s application controller bound to a wildcard ClusterRole — a direct path to cluster-admin — on a real Helm chart a pod-hygiene linter said nothing about.',
   body: `<h1>How Bastion Found argo-cd's Controller Can Reach cluster-admin</h1>
     <p>CRITICAL · Privilege Escalation — a real finding on the public argo/argo-cd Helm chart.</p>
-    <p><strong>TL;DR:</strong> Rendering argo/argo-cd and scanning it with Bastion surfaced 19 escalation paths to cluster-admin — the headline being the argocd-application-controller ServiceAccount, bound to a ClusterRole granting verbs:[*] on resources:[*]. It doesn't reach cluster-admin; it is cluster-admin. On the same manifests, kube-score produced 107 findings and 0 about RBAC or escalation.</p>
+    <p><strong>TL;DR:</strong> Rendering argo/argo-cd and scanning it with Bastion surfaced 36 escalation paths (12 distinct start-and-target pairs) — the headline being the argocd-application-controller ServiceAccount, bound to a ClusterRole granting verbs:[*] on resources:[*]. It doesn't reach cluster-admin; it is cluster-admin. On the same manifests, kube-score produced 107 findings and 0 about RBAC or escalation.</p>
     <p>Escalation is a graph problem, not a per-resource checklist: Bastion builds the privilege graph and runs deterministic BFS to cluster-admin, the node, and secrets, citing file:line for every edge. It reports the path; it never walks it. The fix is to replace the wildcard rule with the specific resources the controller reconciles, and to gate pull requests with <code>bastion diff --fail-on-new-path</code>.</p>
     <p><a href="/demos">Try the analysis yourself</a> · <a href="/projects/bastion">About Bastion</a></p>`,
 })

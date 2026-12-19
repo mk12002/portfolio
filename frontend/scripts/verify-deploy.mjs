@@ -11,7 +11,7 @@ const SITE = (process.argv[2] || process.env.SITE || 'https://mohitkumar-mu.verc
 // [path, expected body substring that only the real page contains]
 const routes = [
   ['/', 'Featured Projects'],
-  ['/projects', 'Bulwark'],
+  ['/projects', 'Hornwork'],
   ['/demos', 'typosquat'],
   ['/case-study', 'cluster-admin'],
   ['/projects/bastion', 'cluster-admin'],

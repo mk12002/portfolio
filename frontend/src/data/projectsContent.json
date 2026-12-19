@@ -8,7 +8,7 @@
         "Cybersecurity"
       ],
       "tagline": "Reads your Kubernetes manifests and tells you who can become cluster-admin, and how — treating privilege escalation as the graph problem it actually is.",
-      "metric": "9 Charts · 47 Escalation Paths · 590+ Tests",
+      "metric": "9 Charts · 72 Escalation Paths · 1,000+ Tests",
       "tags": [
         "Kubernetes",
         "RBAC",
@@ -19,34 +19,38 @@
         "Graph Analysis",
         "Offline"
       ],
-      "description": "Bastion is an offline Kubernetes RBAC and pod-security attack-path analyzer. It reads a manifest directory, `helm template` output, or a `kubectl get -o yaml` export — never a kubeconfig, never an API server, no network at scan time — and answers the question nobody's linter can: which identity can reach cluster-admin, and through what chain? Escalation in Kubernetes is a graph problem, not a checklist, so Bastion builds the privilege graph and reports the connected path instead of a pile of disconnected warnings. Packaged as production-ready open-source software (PyPI-ready src-layout, MkDocs docs site, CodeQL CI, citable via CITATION.cff), and every escalation finding now ships a least-privilege remediation suggestion — a narrowed-rule YAML snippet synthesised from the offending rule.",
+      "description": "Bastion is an offline Kubernetes RBAC and pod-security attack-path analyzer. It reads a manifest directory, `helm template` output, or a `kubectl get -o yaml` export — never a kubeconfig, never an API server, no network at scan time — and answers the question nobody's linter can: which identity can reach cluster-admin, and through what chain? Escalation in Kubernetes is a graph problem, not a checklist, so Bastion builds the privilege graph and reports the connected path instead of a pile of disconnected warnings. Packaged as production-ready open-source software (src-layout, MkDocs docs site, CodeQL CI, citable via CITATION.cff), and every escalation finding now ships a least-privilege remediation suggestion — a narrowed-rule YAML snippet synthesised from the offending rule. Its edges are checked against Kubernetes' own authorizer: 25 of 25 checks agreed with `kubectl auth can-i` on a live cluster.",
       "overview": "`create pods` in a namespace is not 'can start a pod' — it is 'can become any ServiceAccount in that namespace', because a pod spec names the account it runs as. Chain a few individually-defensible grants (CI runs test pods, on-call execs into pods, a controller provisions RBAC) and you have a route from a build token to the whole cluster that no per-resource linter will ever flag. Bastion finds those routes with a deterministic breadth-first search over the privilege graph, explains each hop in prose, cites a file and a line for every edge, tells you which rule to delete, and marks its own confidence when an escalation depends on an assumption it can't verify statically.",
       "problem": "Kubernetes RBAC grants compose in ways nobody reviews for, and the highest-impact misconfigurations are invisible one resource at a time. A tool that examines a single Role can't see that the ServiceAccount a pod runs as is two hops from every Secret in the cluster. The result is that teams ship escalation paths — a CI token that can reach cluster-admin — while their linters report four hundred pod-hygiene findings and zero about RBAC.",
       "motivation": [
         "The escalation that matters is emergent: each grant is individually justifiable (the build pipeline needs test pods, on-call needs exec, the platform controller needs to provision RBAC), and only their composition is dangerous. That is precisely what a checklist can't catch and a graph can.",
-        "Measured directly on nine real public Helm charts, a popular manifest linter produced 408 findings and zero about RBAC or escalation, while Bastion found 47 distinct escalation paths on the same input — including argo-cd's application controller and cert-manager's cainjector reaching cluster-admin.",
+        "Measured directly on nine real public Helm charts, a popular manifest linter produced 408 findings and zero about RBAC or escalation, while Bastion found 72 escalation paths on the same input — including argo-cd's application controller and cert-manager's cainjector reaching cluster-admin.",
         "It belongs upstream of admission control, at review time. Kyverno and Gatekeeper stop a deployment; Bastion is the report that helps a human review one before it ships — offline and deterministic enough to gate a merge on."
       ],
       "keyMetrics": [
         {
           "name": "Escalation paths found (9 real charts)",
-          "value": "47 across 68 findings"
+          "value": "72 (224 findings, 65 P0)"
         },
         {
           "name": "RBAC/escalation findings from a popular linter (same input)",
           "value": "0 of 408"
         },
         {
+          "name": "Checks against a live cluster's authorizer",
+          "value": "25 / 25 agree"
+        },
+        {
           "name": "Manifests calibrated against",
-          "value": "368 (9 charts)"
+          "value": "374 (9 charts)"
         },
         {
           "name": "Escalation rules (E-series)",
-          "value": "E1–E14"
+          "value": "E1–E16"
         },
         {
           "name": "Automated tests",
-          "value": "590+"
+          "value": "1,000+"
         },
         {
           "name": "Runtime dependencies",
@@ -57,7 +61,7 @@
         "description": "Parse the manifests into a privilege graph, derive escalation edges from RBAC permissions, find shortest paths to critical terminals (cluster-admin, node, secrets), score with graph context, and emit. Every stage is offline and deterministic — the graph is an in-house implementation on the standard library so path ordering is stable across runs, which is what makes the CI diff trustworthy.",
         "steps": [
           "Load manifests with a line-number-preserving, code-execution-safe YAML loader (a manifest directory, rendered Helm output, or a kubectl export).",
-          "Build the privilege graph from RBAC subjects, roles, bindings, and workload ServiceAccounts; derive escalation edges (E1–E14) such as 'create pods → become any SA in the namespace'.",
+          "Build the privilege graph from RBAC subjects, roles, bindings, and workload ServiceAccounts; derive escalation edges (E1–E16) such as 'create pods → become any SA in the namespace'.",
           "Run breadth-first search over simple paths to critical terminals (cluster-admin, node, secrets), shortest-first, bounded by --max-depth, per-terminal alternates, and a global expansion budget.",
           "Score with graph context: an isolated misconfiguration ranks below an identical one provably on a path, via a documented saturating formula printed in every report.",
           "Emit JSON, a self-contained HTML report with inline SVG, and SARIF 2.1.0; gate merges with --fail-on, and gate pull requests with `bastion diff --fail-on-new-path` (fingerprint-based, so reformatting doesn't cry wolf)."
@@ -74,7 +78,7 @@
         },
         {
           "tier": "rules/",
-          "description": "Escalation E1–E14 (permission-derived), pod security P1–P8, isolation N1–N3, and hygiene H1–H5 — every entry carrying an explicit false-positive note."
+          "description": "Escalation E1–E16 (permission-derived), pod security P1–P8, isolation N1–N3, and hygiene H1–H5 — every entry carrying an explicit false-positive note."
         },
         {
           "tier": "emitters/",
@@ -98,7 +102,7 @@
       ],
       "algorithmDetails": [
         {
-          "name": "Permission-derived escalation edges (E1–E14)",
+          "name": "Permission-derived escalation edges (E1–E16)",
           "description": "The heart of the analyzer: translate RBAC verbs into who-can-become-whom edges in the privilege graph.",
           "steps": [
             "E1 create pods → become any SA in the namespace; E3 pods/exec, attach, ephemeral containers → inherit a running pod's identity.",
@@ -126,27 +130,27 @@
         }
       ],
       "datasetInfo": {
-        "description": "A rule set that has only ever seen its own fixtures is tuned to its own fixtures. Bastion was calibrated against 9 widely-used public Helm charts — 368 rendered manifests — which surfaced three real bugs (all fixed and regression-tested) and produced the numbers below.",
+        "description": "A rule set that has only ever seen its own fixtures is tuned to its own fixtures. Bastion was calibrated against 9 widely-used public Helm charts — 374 rendered manifests — which surfaced three real bugs (all fixed and regression-tested) and produced the numbers below.",
         "highlights": [
           "Charts: ingress-nginx, cert-manager, kube-prometheus-stack, prometheus-node-exporter, argo-cd, argo-workflows, kyverno, grafana, promtail (rendered with helm template).",
           "Headline paths — all real grants in the shipped charts, verifiable at file:line: argo-cd/argocd-application-controller → cluster-admin; cert-manager/cert-manager-cainjector → cluster-admin; ingress-nginx admission → cluster-admin; kyverno admission-controller → cluster-admin; promtail → node.",
           "Real-chart paths are short (mostly 1–2 hops) and often inherent — an admission controller legitimately needs webhook write; Bastion names and explains it where a linter is silent.",
-          "Posture range 18–93: RBAC-heavy operators score in the 20s; low-privilege charts (grafana, node-exporter) score 88–93 — the saturating-score fix working."
+          "Posture range 13–93: RBAC-heavy operators score between 13 and 31; low-privilege charts (grafana, node-exporter) score 88–93 — the saturating-score fix working."
         ]
       },
-      "results": "On nine real public Helm charts (368 manifests), Bastion produced 208 findings including 68 escalation findings across 47 distinct paths — while kube-score produced 408 findings and zero about RBAC or escalation, and checkov (file mode) failed to parse the rendered charts entirely. In argo-cd alone Bastion found 19 escalation paths; kube-score found 107 findings and none of them told you the application controller can reach cluster-admin. The scan is fast (max 5.8s on the largest chart) and every path cites file:line evidence for each hop.",
+      "results": "On nine real public Helm charts (374 manifests), Bastion produced 224 findings, 65 of them P0, and 72 escalation paths, while kube-score produced 408 findings and zero about RBAC or escalation, and checkov (file mode) failed to parse the rendered charts entirely. In argo-cd alone it found 36 paths; those include alternate routes, and reduce to 12 distinct pairs of starting point and target. The fix plan then measures which single binding closes the most routes by re-running the whole analysis without it. The slowest chart took 6.2s, and every path cites file:line evidence for each hop. The findings were counted rather than audited one by one, so no false-positive rate is claimed.",
       "resultsHighlights": [
         {
           "label": "The gap, measured",
-          "value": "kube-score: 0/408 findings about escalation. Bastion: 47 paths on the same input"
+          "value": "kube-score: 0/408 findings about escalation. Bastion: 72 paths on the same input"
         },
         {
           "label": "argo-cd",
-          "value": "19 escalation paths found (kube-score: 0 of 107 findings)"
+          "value": "36 escalation paths found (kube-score: 0 of 107 findings)"
         },
         {
           "label": "Speed",
-          "value": "368 manifests across 9 charts; max 5.8s, most under 1s"
+          "value": "374 manifests across 9 charts; max 6.2s, most under 1s"
         },
         {
           "label": "Honest confidence",
@@ -154,37 +158,42 @@
         }
       ],
       "performanceMetrics": {
-        "description": "Calibration across the 9-chart corpus (368 manifests). Posture tracks RBAC exposure; paths are the escalation routes to a critical terminal. Every path is a real grant in the shipped chart, verifiable at the cited file:line.",
+        "description": "Calibration across the 9-chart corpus (374 manifests). Posture tracks RBAC exposure; paths are the escalation routes to a critical terminal. Every path is a real grant in the shipped chart, verifiable at the cited file:line.",
         "metricsTable": [
           {
             "metric": "argo-cd",
-            "value": "19 paths · posture 18",
-            "notes": "67 findings, 15 P0, 3.1s — 19 routes to cluster-admin"
+            "value": "36 paths · posture 13",
+            "notes": "79 findings, 24 P0, 3.5s — 12 distinct start/target pairs"
           },
           {
             "metric": "kube-prometheus-stack",
-            "value": "8 paths · posture 26",
-            "notes": "33 findings, 7 P0, 0.6s"
-          },
-          {
-            "metric": "kyverno",
-            "value": "7 paths · posture 27",
-            "notes": "36 findings, 10 P0, 5.8s"
+            "value": "10 paths · posture 24",
+            "notes": "35 findings, 9 P0, 0.6s"
           },
           {
             "metric": "cert-manager",
-            "value": "6 paths · posture 27",
-            "notes": "20 findings, 10 P0, 0.1s — cainjector → cluster-admin"
+            "value": "8 paths · posture 25",
+            "notes": "21 findings, 11 P0, 1.2s — cainjector → cluster-admin"
           },
           {
             "metric": "argo-workflows",
-            "value": "4 paths · posture 35",
-            "notes": "15 findings, 8 P0, 0.1s"
+            "value": "7 paths · posture 31",
+            "notes": "17 findings, 7 P0, 0.1s"
+          },
+          {
+            "metric": "kyverno",
+            "value": "7 paths · posture 29",
+            "notes": "34 findings, 8 P0, 6.2s"
           },
           {
             "metric": "ingress-nginx",
-            "value": "2 paths · posture 46",
-            "notes": "12 findings, 4 P0, 0.1s"
+            "value": "3 paths · posture 39",
+            "notes": "13 findings, 5 P0, 0.1s"
+          },
+          {
+            "metric": "promtail",
+            "value": "1 path · posture 61",
+            "notes": "8 findings, 1 P0"
           },
           {
             "metric": "grafana / node-exporter",
@@ -192,9 +201,9 @@
             "notes": "low-RBAC charts score high — the saturating score working"
           },
           {
-            "metric": "Total (9 charts, 368 manifests)",
-            "value": "47 paths · median posture 35",
-            "notes": "208 findings, 55 P0, max 5.8s"
+            "metric": "Total (9 charts, 374 manifests)",
+            "value": "72 paths · median posture 31",
+            "notes": "224 findings, 65 P0, max 6.2s"
           }
         ],
         "figures": [
@@ -224,13 +233,13 @@
             "chart": "argo-cd",
             "ks": "107",
             "ksrbac": "0",
-            "bastion": "19"
+            "bastion": "36"
           },
           {
             "chart": "kube-prometheus-stack",
             "ks": "88",
             "ksrbac": "0",
-            "bastion": "8"
+            "bastion": "10"
           },
           {
             "chart": "kyverno",
@@ -242,32 +251,32 @@
             "chart": "cert-manager",
             "ks": "45",
             "ksrbac": "0",
-            "bastion": "6"
+            "bastion": "8"
           },
           {
             "chart": "argo-workflows",
             "ks": "28",
             "ksrbac": "0",
-            "bastion": "4"
+            "bastion": "7"
           },
           {
             "chart": "ingress-nginx",
             "ks": "27",
             "ksrbac": "0",
-            "bastion": "2"
+            "bastion": "3"
           },
           {
             "chart": "Total (9 charts)",
             "ks": "408",
             "ksrbac": "0",
-            "bastion": "47"
+            "bastion": "72"
           }
         ]
       },
       "comparisonFigure": {
         "src": "/projects/bastion/three-facts.svg",
-        "alt": "9 charts scanned, 0 linter RBAC findings, 47 paths found by Bastion",
-        "caption": "The comparison in three facts: 9 real Helm charts scanned, 0 RBAC/escalation findings from a popular linter, 47 escalation paths found by Bastion on the identical input."
+        "alt": "9 charts scanned, 0 linter RBAC findings, 72 paths found by Bastion",
+        "caption": "The comparison in three facts: 9 real Helm charts scanned, 0 RBAC/escalation findings from a popular linter, 72 escalation paths found by Bastion on the identical input."
       },
       "comparativeAnalysis": [
         {
@@ -324,20 +333,20 @@
       ],
       "engineeringRigor": [
         {
-          "value": "590+",
+          "value": "1,000+",
           "label": "tests"
+        },
+        {
+          "value": "25/25",
+          "label": "live-cluster checks"
         },
         {
           "value": "1",
           "label": "runtime dep"
         },
         {
-          "value": "9 charts",
-          "label": "calibrated on"
-        },
-        {
-          "value": "47",
-          "label": "real paths found"
+          "value": "72",
+          "label": "real-chart paths"
         },
         {
           "value": "Apache-2.0",
@@ -392,95 +401,97 @@
     },
     {
       "slug": "bulwark",
-      "thumbnail": "/posts/security-stack-for-ai-agents.png",
-      "title": "Bulwark: The Security Stack for Agentic AI",
+      "thumbnail": "/projects/bulwark/proof-real-malware.png",
+      "title": "Hornwork: The Security Stack for Agentic AI",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity",
         "AI/ML"
       ],
-      "tagline": "Three composable scanners that audit the entire AI-agent supply chain — the parts, the assembly, and the governable whole.",
-      "metric": "3 Tools · 320 Tests · 14/14 Adversarial",
+      "tagline": "Your AI agent runs code you never read. Hornwork reads it first: an offline security scanner for the AI-agent supply chain, from models and MCP servers to skills, CLAUDE.md files and hooks.",
+      "metric": "3 Tools · 683 Tests · 18/18 Live Proofs",
       "tags": [
         "AI Supply Chain",
         "CycloneDX AI-BOM",
         "Pickle RCE",
         "MCP Security",
+        "Agent Skills",
         "Least Privilege",
         "OWASP LLM Top 10",
         "MITRE ATLAS",
         "SARIF"
       ],
-      "description": "Bulwark is a defensive security suite for agentic AI systems. A modern AI agent is assembled from third-party parts nobody wrote and can't see inside — a model off the Hub, an MCP server from a gist, a pile of tools wired into an autonomous loop, an unaudited requirements.txt. Each is a trust boundary, and a system built entirely from individually benign parts can still be dangerous because of how they're wired together. Bulwark answers the three questions that actually matter, with three tools that share one engine, one finding taxonomy, and one report format. Packaged for PyPI under the bulwark-* namespace (bulwark-airlock / bulwark-warden / bulwark-manifest / bulwark-suite), with a MkDocs docs site, CodeQL CI, and a CITATION.cff for citable releases.",
-      "overview": "The suite is three composable scanners. Airlock scans the parts — is this model / MCP server / tool-spec itself malicious or unsafe? Warden scans the assembly — given how the agent is wired, does it have more power than its job needs? Manifest inventories the whole system — what is my AI made of, and is it governable? They compose literally: `bulwark scan ./project --scan-risk --govern` builds a CycloneDX AI-BOM of a project, calls Airlock on each model/MCP component and Warden on each agent assembly, and folds their findings inline into one governance report mapped to NIST AI RMF and the EU AI Act. Every tool is deterministic-first (fully useful with zero AI), CI-friendly (--fail-on exit codes + SARIF for GitHub code scanning), and defensive-only — it detects and reports, and never executes or imports the artifacts it scans.",
+      "description": "Hornwork is a defensive security suite for agentic AI systems. A modern AI agent is assembled from third-party parts nobody wrote and can't see inside — a model off the Hub, an MCP server from a gist, a pile of tools wired into an autonomous loop, an unaudited requirements.txt. Each is a trust boundary, and a system built entirely from individually benign parts can still be dangerous because of how they're wired together. Hornwork answers the three questions that actually matter, with three tools that share one engine, one finding taxonomy, and one report format. Published on PyPI as `hornwork` (v0.4.0), with each scanner also installable on its own, a browser demo, a documentation site and a citable Zenodo DOI. The suite was called Bulwark until v0.4.0, and its tools Airlock, Warden and Manifest until v0.3.0.",
+      "overview": "The suite is three composable scanners. Bartizan scans the parts: is this model, MCP server, skill, instruction file or agent setting itself malicious or unsafe? Keepward scans the assembly: given how the agent is wired, does it have more power than its job needs? Muniment inventories the whole system: what is my AI made of, and is it governable? They compose literally: `hornwork scan ./project` builds a CycloneDX AI-BOM, calls Bartizan on each model and MCP component and Keepward on each agent assembly, and folds their findings into one governance report mapped to NIST AI RMF and the EU AI Act. With no path, `hornwork scan` audits every AI agent client on the machine (Claude Code, Cursor, VS Code, Windsurf, Gemini CLI, Codex and more), and `hornwork lock --verify` fails CI when a reviewed skill, config or setting changes. Every tool is deterministic-first, CI-friendly (--fail-on exit codes + SARIF) and defensive-only: it never executes or imports what it scans.",
       "problem": "AI agents are now assembled from untrusted third-party components — pickled model weights that can execute arbitrary code on load, MCP servers whose tool descriptions can carry hidden prompt-injection, and autonomous tool loops that quietly acquire the ability to read secrets and reach the open internet in the same breath. Existing scanners look at one artifact type in isolation (a pickle scanner here, an SBOM tool there) and none of them reason about the assembled whole. The result is that the most dangerous property of an agent — emergent excessive agency from wiring benign parts together — is exactly the property nobody measures.",
       "motivation": [
         "Pickle-based model formats remain overwhelmingly common: in a study of 19 real public HuggingFace models, 95% shipped pickle weights and 100% carried at least one supply-chain finding. A pickle file is not data — it is a program that runs on deserialization, and the 2025 bypass wave (format/extension confusion in the CVE-2025-10155 class, Fickling-style import tricks) showed that naive scanners are easy to evade.",
         "The Model Context Protocol (MCP) turned tool descriptions into a new injection surface: a poisoned tool spec, hidden unicode, an over-permissioned tool, or a cross-tool exfiltration path (one tool reads secrets, another sends network requests) can compromise an agent without a single line of malicious model code.",
-        "OWASP's LLM Top 10 names 'Excessive Agency' explicitly, but there was no tool that could take an agent definition, build its capability graph, and tell you it can reach a source→sink exfiltration path. Bulwark was built to make that governable — measured, explainable, and gate-able in CI."
+        "OWASP's LLM Top 10 names 'Excessive Agency' explicitly, but there was no tool that could take an agent definition, build its capability graph, and tell you it can reach a source→sink exfiltration path. Hornwork was built to make that governable — measured, explainable, and gate-able in CI."
       ],
       "keyMetrics": [
         {
-          "name": "Airlock on evasive adversarial payloads",
-          "value": "14 / 14 caught"
+          "name": "Proofs passing on live, real-world inputs",
+          "value": "18 / 18"
         },
         {
-          "name": "Public HuggingFace models with a supply-chain finding",
-          "value": "100% (19/19)"
+          "name": "Real malicious payloads caught on Hugging Face",
+          "value": "3 / 3 (picklescan 2, modelscan 2, fickling 1)"
         },
         {
-          "name": "Models shipping executable pickle weights",
-          "value": "95%"
+          "name": "Evasive adversarial payloads caught (Bartizan)",
+          "value": "14 / 14"
         },
         {
-          "name": "False alarms on benign models (all 4 tools)",
+          "name": "Code-execution false alarms on benign models",
           "value": "0 / 18"
         },
         {
           "name": "Automated tests across 5 packages",
-          "value": "320 passing"
+          "value": "683"
         },
         {
-          "name": "Detection rules (Airlock M1–M7/P1–P9, Warden A1–A10, Manifest B1–B9)",
-          "value": "42+ across the suite"
+          "name": "Detection rules (Bartizan M1–M7/P1–P9/S1–S8, Keepward A1–A10, Muniment B1–B9)",
+          "value": "110 rules in 43 categories"
         }
       ],
       "approach": {
-        "description": "Bulwark is a uv-workspace monorepo built on one shared spine (bulwark-core: the Finding/Severity model, a YAML rule engine, and terminal/JSON/HTML/SARIF renderers). The three scanners depend on that spine and compose upward, so a finding means the same thing and renders the same way whether it came from a pickle opcode stream or an agent's capability graph. Detection lives in extensible YAML rule packs, not hardcoded logic. The optional AI layer (local Ollama by default, BYO OpenAI/Anthropic) is off by default, capped, keys-from-env-only, and never overrides a deterministic finding.",
+        "description": "Hornwork is a uv-workspace monorepo built on one shared spine (hornwork-core: the Finding/Severity model, a YAML rule engine, and terminal/JSON/HTML/SARIF renderers). The three scanners depend on that spine and compose upward, so a finding means the same thing and renders the same way whether it came from a pickle opcode stream or an agent's capability graph. Detection lives in extensible YAML rule packs, not hardcoded logic. The optional AI layer (local Ollama by default, BYO OpenAI/Anthropic) is off by default, capped, keys-from-env-only, and never overrides a deterministic finding.",
         "steps": [
-          "Airlock statically disassembles model artifacts (pickle · safetensors · GGUF · ONNX · Keras · numpy · TF SavedModel · Flax, incl. compressed/nested) — reading opcodes and metadata, never calling pickle.load / torch.load — and probes live MCP servers over stdio/SSE/HTTP for the P1–P9 risk classes.",
-          "Warden imports an agent from manifest YAML, MCP config, OpenAI Assistants, LangChain/LangGraph, or CrewAI, normalizes it to one model, builds a capability graph, and computes a transparent 0–100 agency score against the A1–A10 excessive-agency rules.",
-          "Warden's --recommend rewrites an over-privileged agent to least privilege and shows a before/after diff; --scan-parts runs Airlock on the MCP servers the agent wires.",
-          "Manifest discovers models, datasets, MCP servers, prompts, tools, deps, and notebooks, emits a CycloneDX and SPDX AI-BOM, runs OSV vulnerability lookups, and bridges risk into Airlock + Warden (control B5).",
-          "The `bulwark` meta-CLI is one front door over all three, and `--govern` maps every finding to NIST AI RMF and EU AI Act controls with a risk register."
+          "Bartizan statically disassembles model artifacts (pickle · safetensors · GGUF · ONNX · Keras · numpy · TF SavedModel · Flax, incl. compressed/nested) — reading opcodes and metadata, never calling pickle.load / torch.load — and probes live MCP servers over stdio/SSE/HTTP for the P1–P9 risk classes.",
+          "Bartizan also reads agent context (S1–S8): skills and every file they ship, CLAUDE.md / AGENTS.md / .cursorrules, hooks, permission modes and MCP client configs, looking for injection, invisible unicode, homoglyphs, decoded base64, pipe-to-shell and credential exfiltration.",
+          "Keepward imports an agent from manifest YAML, MCP config, OpenAI Assistants, LangChain/LangGraph, or CrewAI, normalizes it to one model, builds a capability graph, and computes a transparent 0–100 agency score against the A1–A10 excessive-agency rules. A built-in MCP server catalog infers what well-known servers can do, so toxic flows surface from a .mcp.json alone.",
+          "Keepward's --recommend rewrites an over-privileged agent to least privilege and shows a before/after diff; --scan-parts runs Bartizan on the MCP servers the agent wires.",
+          "Muniment discovers models, datasets, MCP servers, prompts, tools, deps, and notebooks, emits a CycloneDX and SPDX AI-BOM, runs OSV vulnerability lookups, and bridges risk into Bartizan + Keepward (control B5).",
+          "The `hornwork` command is one front door over all three (`scan`, `context`, `model`, `mcp`, `tools`, `audit`, `bom`, `lock`), and governance output maps findings to NIST AI RMF and EU AI Act controls with a risk register."
         ]
       },
       "architecture": [
         {
-          "tier": "bulwark-core",
+          "tier": "hornwork-core",
           "description": "The shared spine — a unified Finding/Severity model, a YAML-driven rule engine, report renderers (terminal / JSON / HTML / SARIF), and an optional, off-by-default AI layer. Every tool speaks this one taxonomy."
         },
         {
-          "tier": "Airlock  →  bulwark-core",
-          "description": "Scans the parts: models, MCP servers, and tool-specs. M1–M7 model risks and P1–P9 MCP risks, across eight-plus model formats and OpenAI/Anthropic/Bedrock/LangChain tool definitions."
+          "tier": "Bartizan  →  hornwork-core",
+          "description": "Scans the parts: models, MCP servers, tool specs and agent context. M1–M7 model risks, P1–P9 MCP risks and S1–S8 skill, instruction-file and settings risks, across eight-plus model formats."
         },
         {
-          "tier": "Warden  →  bulwark-core (+ Airlock)",
-          "description": "Scans the assembly: A1–A10 excessive-agency checks over an agent's capability graph, an agency score, framework importers, least-privilege recommendation with a diff, and --scan-parts to Airlock the wired MCP servers."
+          "tier": "Keepward  →  hornwork-core (+ Bartizan)",
+          "description": "Scans the assembly: A1–A10 excessive-agency checks over an agent's capability graph, an agency score, framework importers, least-privilege recommendation with a diff, and --scan-parts to Bartizan the wired MCP servers."
         },
         {
-          "tier": "Manifest  →  bulwark-core, Airlock, Warden",
-          "description": "Inventories the whole system: CycloneDX + SPDX AI-BOM, B1–B9 governance checks, OSV vulns, risk bridges to Airlock/Warden, NIST AI RMF + EU AI Act mapping, and BOM drift between versions (manifest diff)."
+          "tier": "Muniment  →  hornwork-core, Bartizan, Keepward",
+          "description": "Inventories the whole system: CycloneDX + SPDX AI-BOM, B1–B9 governance checks, OSV vulns, risk bridges to Bartizan/Keepward, NIST AI RMF + EU AI Act mapping, and BOM drift between versions (muniment diff)."
         },
         {
-          "tier": "bulwark meta-CLI  →  all of the above",
-          "description": "One front door. `bulwark scan ./project --scan-risk --govern` runs inventory, per-component Airlock/Warden risk, and governance in a single command — the suite's thesis, made real."
+          "tier": "hornwork meta-CLI  →  all of the above",
+          "description": "One front door. `hornwork scan ./project --scan-risk --govern` runs inventory, per-component Bartizan/Keepward risk, and governance in a single command — the suite's thesis, made real."
         }
       ],
-      "architectureDescription": "Five packages, one contract. The dependency arrows only ever point toward bulwark-core, which keeps the taxonomy consistent and lets the community extend any tool with a YAML rule-pack PR rather than a code change. The whole quality gate runs from one command — `python check.py` (ruff + mypy + pytest across every package) — and is matrixed in CI.",
+      "architectureDescription": "Five packages, one contract. The dependency arrows only ever point toward hornwork-core, which keeps the taxonomy consistent and lets the community extend any tool with a YAML rule-pack PR rather than a code change. The whole quality gate runs from one command — `python check.py` (ruff + mypy + pytest across every package) — and is matrixed in CI.",
       "algorithmDetails": [
         {
-          "name": "Static pickle opcode disassembly (Airlock M-series)",
+          "name": "Static pickle opcode disassembly (Bartizan M-series)",
           "description": "Detects pickle-based RCE without ever deserializing the file — the scanner must never become the attack it looks for.",
           "steps": [
             "Stream the pickle opcodes with a bounded reader (opcode/size/member/decompression-bomb caps) instead of pickle.load.",
@@ -490,7 +501,7 @@
           ]
         },
         {
-          "name": "Cross-tool exfiltration graph (Airlock P-series)",
+          "name": "Cross-tool exfiltration graph (Bartizan P-series)",
           "description": "Models an MCP server's tools as a capability graph and searches for source→sink paths that let one tool read sensitive data and another send it out.",
           "steps": [
             "Parse each tool's declared inputs, outputs, and side-effects.",
@@ -499,7 +510,7 @@
           ]
         },
         {
-          "name": "Agency score (Warden A-series)",
+          "name": "Agency score (Keepward A-series)",
           "description": "A transparent 0–100 score for how much power an agent has relative to its job, driven by the A1–A10 rules.",
           "steps": [
             "Build the agent's capability graph from its normalized tools, scopes, and prompt.",
@@ -508,10 +519,18 @@
           ]
         }
       ],
-      "results": "Bulwark is measured, not asserted. In a four-way benchmark asking every scanner the same question on every artifact — do you flag code execution? — Airlock catches 14/14 evasive payloads while picklescan gets 11/14 and modelscan and fickling each get 9/14; its edge is the gzip/zlib-compressed and base64-staged variants, which it decompresses and decodes one level before disassembling and every other tool misses. On 18 real benign models all four scanners agree at 0/18 code-execution false alarms — the true-negative parity that matters most, since not flagging 18 legitimate models as malware is the hard part. The corpus study over those 19 models found 100% carried a supply-chain finding and 95% shipped pickle weights.",
+      "results": "Hornwork is measured, not asserted. In a four-way benchmark asking every scanner the same question on every artifact — do you flag code execution? — Bartizan catches 14/14 evasive payloads while picklescan gets 11/14 and modelscan and fickling each get 9/14; its edge is the gzip/zlib-compressed and base64-staged variants, which it decompresses and decodes one level before disassembling and every other tool misses. On 18 real benign models all four scanners agree at 0/18 code-execution false alarms — the true-negative parity that matters most, since not flagging 18 legitimate models as malware is the hard part. The corpus study over those 19 models found 100% carried a supply-chain finding and 95% shipped pickle weights. The harder test is live input. On the known-malicious Hugging Face models ykilcher/totally-harmless-model and mcpotato/42-eicar-street, Bartizan flagged 3 of 3 real payloads, against 2 for picklescan, 2 for modelscan and 1 for fickling, with no false alarm on the two decoys. Scanning Anthropic's skills repository (458 files) and GitHub's awesome-copilot (1,577 files) produced 2 and 21 findings, each one reviewed. Those live runs also exposed eight real bugs the test suite had missed, including one that made every Hugging Face scan since v0.2.0 scan nothing. All eight are fixed and listed on the public proof page.",
       "resultsHighlights": [
         {
-          "label": "Adversarial suite (Airlock)",
+          "label": "Live proof",
+          "value": "18/18 reproducible proofs on real inputs, each with a screenshot of the actual run"
+        },
+        {
+          "label": "Real malware",
+          "value": "3/3 malicious Hugging Face payloads caught, 0 false alarms on decoys"
+        },
+        {
+          "label": "Adversarial suite (Bartizan)",
           "value": "14/14 evasive payloads caught — the only scanner in the benchmark to do so"
         },
         {
@@ -528,17 +547,22 @@
         }
       ],
       "performanceMetrics": {
-        "description": "Four-way benchmark on the same evasive-payload and benign-model corpora. Airlock is the only scanner that catches every evasive payload while keeping false alarms at zero.",
+        "description": "Four-way benchmark on the same evasive-payload and benign-model corpora. Bartizan is the only scanner that catches every evasive payload while keeping false alarms at zero.",
         "metricsTable": [
+          {
+            "metric": "Real malicious Hub payloads caught",
+            "value": "3/3",
+            "notes": "picklescan 2/3 · modelscan 2/3 · fickling 1/3"
+          },
           {
             "metric": "Evasive payloads caught",
             "value": "14/14",
-            "notes": "Airlock — picklescan/modelscan/fickling all miss evasive variants"
+            "notes": "Bartizan — picklescan/modelscan/fickling all miss evasive variants"
           },
           {
             "metric": "False alarms on benign models",
             "value": "0/18",
-            "notes": "All four tools clean here — Airlock adds no noise for its extra recall"
+            "notes": "All four tools clean here — Bartizan adds no noise for its extra recall"
           },
           {
             "metric": "Model formats supported",
@@ -553,19 +577,24 @@
         ],
         "figures": [
           {
-            "src": "/projects/bulwark/airlock-demo.svg",
-            "alt": "Airlock scan demo output",
-            "caption": "Airlock scanning a model artifact — flagging pickle code-execution surface with an explainable finding (what, where, why, severity, remediation, reference)."
+            "src": "/projects/bulwark/proof-real-malware.png",
+            "alt": "Bartizan, picklescan, modelscan and fickling run on real malicious Hugging Face files",
+            "caption": "Proof P03: every scanner given the same real files from the Hub. Bartizan flags all three malicious payloads and neither decoy. Re-run it with `python scripts/prove.py --only P03`."
           },
           {
-            "src": "/projects/bulwark/warden-demo.svg",
-            "alt": "Warden agent audit demo output",
-            "caption": "Warden auditing an agent — a 0–100 agency score with the A1–A10 excessive-agency findings and a least-privilege recommendation."
+            "src": "/projects/bulwark/bartizan-demo.svg",
+            "alt": "Bartizan scan demo output",
+            "caption": "Bartizan scanning a model artifact — flagging pickle code-execution surface with an explainable finding (what, where, why, severity, remediation, reference)."
           },
           {
-            "src": "/projects/bulwark/manifest-demo.svg",
-            "alt": "Manifest AI-BOM demo output",
-            "caption": "Manifest inventorying a project into a CycloneDX AI-BOM with B1–B9 governance checks and inline Airlock/Warden risk."
+            "src": "/projects/bulwark/keepward-demo.svg",
+            "alt": "Keepward agent audit demo output",
+            "caption": "Keepward auditing an agent — a 0–100 agency score with the A1–A10 excessive-agency findings and a least-privilege recommendation."
+          },
+          {
+            "src": "/projects/bulwark/muniment-demo.svg",
+            "alt": "Muniment AI-BOM demo output",
+            "caption": "Muniment inventorying a project into a CycloneDX AI-BOM with B1–B9 governance checks and inline Bartizan/Keepward risk."
           }
         ]
       },
@@ -581,24 +610,28 @@
           "weakness": "Not AI-aware — no model risk, no MCP, no agent excessive-agency"
         },
         {
-          "approach": "Bulwark (Airlock + Warden + Manifest)",
+          "approach": "Hornwork (Bartizan + Keepward + Muniment)",
           "strength": "One taxonomy across parts, assembly, and whole system; 14/14 evasive recall; governance mapping; composes in one command",
           "weakness": "Younger project; optional AI layer needs a local/BYO model to enable"
         }
       ],
-      "comparativeConclusion": "Airlock is the only scanner that catches all 14 evasions — its edge is the compressed and base64-staged payloads every other tool misses — while matching them at 0/18 false alarms on real models.",
+      "comparativeConclusion": "Bartizan is the only scanner that catches all 14 evasions — its edge is the compressed and base64-staged payloads every other tool misses — while matching them at 0/18 false alarms on real models.",
       "useCases": [
         {
           "title": "Pre-deployment model vetting",
-          "description": "Airlock-scan every HuggingFace model or GGUF before it enters your stack, catching pickle RCE and format-confusion payloads statically."
+          "description": "Bartizan-scan every HuggingFace model or GGUF before it enters your stack, catching pickle RCE and format-confusion payloads statically."
         },
         {
           "title": "MCP server review",
           "description": "Probe a third-party MCP server for tool poisoning, hidden unicode, over-permissioned tools, and cross-tool exfiltration paths before you wire it into an agent."
         },
         {
+          "title": "Vet skills and instruction files",
+          "description": "Run `hornwork context .` on a cloned repository to check its skills, CLAUDE.md, hooks and MCP configs before your coding agent obeys them, then pin what you reviewed with `hornwork lock`."
+        },
+        {
           "title": "Least-privilege agent hardening",
-          "description": "Warden-audit a LangGraph/CrewAI/Assistants agent, get an agency score, and auto-rewrite it to least privilege with a reviewable diff."
+          "description": "Keepward-audit a LangGraph/CrewAI/Assistants agent, get an agency score, and auto-rewrite it to least privilege with a reviewable diff."
         },
         {
           "title": "AI governance & compliance",
@@ -610,16 +643,17 @@
         }
       ],
       "knownLimitations": [
-        "Static analysis of models cannot see logic that only manifests at runtime; Airlock raises the cost of the common evasive shapes but cannot prove a model is safe.",
+        "Static analysis of models cannot see logic that only manifests at runtime; Bartizan raises the cost of the common evasive shapes but cannot prove a model is safe.",
         "The optional AI layer is off by default and requires a local Ollama or a BYO OpenAI/Anthropic key; with it disabled, findings are purely deterministic (by design).",
-        "Warden's framework importers cover the major agent frameworks (LangChain/LangGraph, CrewAI, OpenAI Assistants, MCP, manifest YAML); exotic custom orchestrations may need a manifest adapter.",
+        "Keepward's framework importers cover the major agent frameworks (LangChain/LangGraph, CrewAI, OpenAI Assistants, MCP, manifest YAML); exotic custom orchestrations may need a manifest adapter.",
         "The corpus study (19 models) is a snapshot of hygiene, not an exhaustive census of the Hub."
       ],
       "roadmap": [
         "Research manuscript in preparation: “Compositional Risk in AI Agent Supply Chains.”",
-        "PyPI publishing for all packages.",
-        "A larger cross-tool corpus study of AI-supply-chain hygiene.",
-        "A hosted BOM dashboard for tracking AI-BOM drift across releases."
+        "A hosted BOM dashboard for tracking AI-BOM drift across releases.",
+        "A “State of the Agent Supply Chain” study of public MCP servers, skill registries and Hugging Face models.",
+        "An open, neutral benchmark for AI supply-chain scanners.",
+        "Static source analysis of MCP server packages, and an opt-in runtime MCP gateway enforcing the same Keepward policy."
       ],
       "techStack": [
         "Python 3.11+",
@@ -636,17 +670,17 @@
         "nox",
         "GitHub Actions CI"
       ],
-      "githubUrl": "https://github.com/mk12002/Bulwark",
-      "liveUrl": "",
+      "githubUrl": "https://github.com/mk12002/Hornwork",
+      "liveUrl": "https://huggingface.co/spaces/mk12002/hornwork",
       "status": "active",
       "type": "security-suite",
       "systemArchitectureDiagram": {
         "src": "/projects/bulwark/demo_suite.svg",
-        "alt": "bulwark scan output folding Airlock and Warden findings into one AI-BOM",
-        "caption": "Real output of `bulwark scan ./project --scan-risk --govern` — the whole suite in one command, folding Airlock and Warden findings into a single CycloneDX AI-BOM with a governance report."
+        "alt": "hornwork scan output folding Bartizan and Keepward findings into one AI-BOM",
+        "caption": "Real output of the whole suite in one command, folding Bartizan and Keepward findings into a single CycloneDX AI-BOM with a governance report."
       },
       "datasetInfo": {
-        "description": "Airlock's corpus study ran over 19 real public HuggingFace models (tiny/test variants of GPT-2, BERT, DistilBERT, RoBERTa, T5, BART, Albert, MobileBERT, Electra, Deberta, Llama, Mistral, GPT-NeoX, OPT, Bloom, CLIP) — a real mix of serialization formats: 18 pickle .bin, 14 Keras .h5, 15 ONNX, 4 safetensors. The adversarial suite is 14 evasive-but-benign pickle payloads, each referencing os.system but only echoing an inert marker; nothing is ever unpickled.",
+        "description": "Bartizan's corpus study ran over 19 real public HuggingFace models (tiny/test variants of GPT-2, BERT, DistilBERT, RoBERTa, T5, BART, Albert, MobileBERT, Electra, Deberta, Llama, Mistral, GPT-NeoX, OPT, Bloom, CLIP) — a real mix of serialization formats: 18 pickle .bin, 14 Keras .h5, 15 ONNX, 4 safetensors. The adversarial suite is 14 evasive-but-benign pickle payloads, each referencing os.system but only echoing an inert marker; nothing is ever unpickled.",
         "highlights": [
           "Prevalence — models with at least one supply-chain finding: 100% (19/19)",
           "Ship pickle-serialized weights: 95% (18/19); contain a REDUCE exec-surface opcode: 89% (17/19)",
@@ -657,25 +691,32 @@
       },
       "comparisonTable": {
         "label": "Head-to-head: code-execution detection on identical pickle artifacts",
-        "caption": "Every scanner is asked the same question on every artifact — do you flag code execution? Reproduce with packages/airlock/scripts/benchmark.py. Airlock is the only tool that catches all 14 evasions, and all four stay at zero false alarms on real benign models.",
+        "caption": "Every scanner is asked the same question on every artifact — do you flag code execution? Reproduce with packages/bartizan/scripts/benchmark.py. Bartizan is the only tool that catches all 14 evasions, and all four stay at zero false alarms on real benign models.",
         "columns": [
           "Test group",
-          "Airlock",
+          "Bartizan",
           "picklescan",
           "modelscan",
           "fickling"
         ],
         "rows": [
           {
+            "group": "Real malicious Hub payloads (3)",
+            "bartizan": "3/3",
+            "picklescan": "2/3",
+            "modelscan": "2/3",
+            "fickling": "1/3"
+          },
+          {
             "group": "Adversarial (14 evasive payloads)",
-            "airlock": "14/14",
+            "bartizan": "14/14",
             "picklescan": "11/14",
             "modelscan": "9/14",
             "fickling": "9/14"
           },
           {
             "group": "Real benign models (18 pickle .bin)",
-            "airlock": "0/18",
+            "bartizan": "0/18",
             "picklescan": "0/18",
             "modelscan": "0/18",
             "fickling": "0/18"
@@ -685,16 +726,16 @@
       "writeupUrl": "https://dev.to/mohit_kumar1/your-ai-assistant-downloads-code-from-strangers-heres-why-thats-a-problem-2cpf",
       "engineeringRigor": [
         {
-          "value": "320",
-          "label": "tests passing"
+          "value": "683",
+          "label": "tests"
         },
         {
           "value": "5",
-          "label": "packages"
+          "label": "PyPI packages"
         },
         {
-          "value": "14/14",
-          "label": "adversarial caught"
+          "value": "18/18",
+          "label": "live proofs"
         },
         {
           "value": "0/18",
@@ -707,14 +748,42 @@
       ],
       "architectureDiagram": {
         "src": "/projects/bulwark/recursion-diagram.svg",
-        "alt": "Bulwark bounded-parsing hardening against malicious input",
-        "caption": "A scanner that ingests hostile files must not become the attack: Bulwark caps recursion, decompression, opcode, and member counts, and never imports or deserializes what it scans."
+        "alt": "Hornwork bounded-parsing hardening against malicious input",
+        "caption": "A scanner that ingests hostile files must not become the attack: Hornwork caps recursion, decompression, opcode, and member counts, and never imports or deserializes what it scans."
       },
       "qualitativeResultsFigure": {
         "src": "/projects/bulwark/drift-chart.svg",
-        "alt": "Bulwark AI-BOM drift between versions",
-        "caption": "AI-BOM drift: `manifest diff` compares two CycloneDX BOMs so a review can see exactly which models, tools, or dependencies changed between releases."
-      }
+        "alt": "Hornwork AI-BOM drift between versions",
+        "caption": "AI-BOM drift: `muniment diff` compares two CycloneDX BOMs so a review can see exactly which models, tools, or dependencies changed between releases."
+      },
+      "installCommand": "pip install hornwork",
+      "links": [
+        {
+          "type": "docs",
+          "label": "Documentation",
+          "url": "https://mk12002.github.io/Hornwork/"
+        },
+        {
+          "type": "pypi",
+          "label": "PyPI",
+          "url": "https://pypi.org/project/hornwork/"
+        },
+        {
+          "type": "proof",
+          "label": "Proof on real attacks",
+          "url": "https://github.com/mk12002/Hornwork/blob/main/docs/PROOF.md"
+        },
+        {
+          "type": "release",
+          "label": "v0.4.0 release",
+          "url": "https://github.com/mk12002/Hornwork/releases/tag/v0.4.0"
+        },
+        {
+          "type": "doi",
+          "label": "DOI 10.5281/zenodo.25429828",
+          "url": "https://doi.org/10.5281/zenodo.25429828"
+        }
+      ]
     },
     {
       "slug": "lattice",
@@ -724,7 +793,7 @@
         "Cybersecurity"
       ],
       "tagline": "Statically inventories every cryptographic asset in a codebase, grades each for quantum and classical weakness, and emits a prioritized migration roadmap to the NIST post-quantum standards.",
-      "metric": "12 Languages · 171 Tests · 0 Runtime Deps",
+      "metric": "12 Languages · 39 Projects Scanned · 0 Runtime Deps",
       "tags": [
         "Post-Quantum",
         "CBOM",
@@ -734,8 +803,8 @@
         "SARIF",
         "Static Analysis"
       ],
-      "description": "Lattice is a crypto-agility and post-quantum-readiness scanner. It statically analyzes a codebase, produces a Cryptographic Bill of Materials (CBOM), grades every cryptographic usage for both quantum vulnerability and classical weakness, and emits a prioritized migration roadmap toward the NIST post-quantum standards. It is defensive and fully offline: it reads files locally, writes reports locally, makes no network calls, never attempts to break cryptography, and never writes key material into a report. Released as an installable product (v0.4.0, src-layout) with a MkDocs docs site, a reproducible benchmarks harness, CodeQL CI, and a citable Zenodo DOI (CITATION.cff).",
-      "overview": "The post-quantum threat in three sentences: adversaries can record encrypted traffic today and decrypt it once a cryptographically relevant quantum computer exists — 'harvest now, decrypt later'. Shor's algorithm breaks RSA, Diffie-Hellman, and all elliptic-curve cryptography outright, while Grover's algorithm halves the effective strength of symmetric keys and hashes. NIST has standardized the replacements — ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) / SLH-DSA (FIPS 205) for signatures — and migrating to them starts with knowing what cryptography you actually have. Lattice builds that inventory, grades it, and turns it into an actionable, CI-gate-able roadmap.",
+      "description": "Lattice is a crypto-agility and post-quantum-readiness scanner. It statically analyzes a codebase, produces a Cryptographic Bill of Materials (CBOM), grades every cryptographic usage for both quantum vulnerability and classical weakness, and emits a prioritized migration roadmap toward the NIST post-quantum standards. It is defensive and fully offline: it reads files locally, writes reports locally, makes no network calls, never attempts to break cryptography, and never writes key material into a report. Version 0.5 adds migration deadlines from NIST IR 8547, an ordered migration plan, compiled-binary and keystore detection, hand-written-crypto recognition, a pull-request GitHub Action and a read-only MCP server for AI assistants.",
+      "overview": "The post-quantum threat in three sentences: adversaries can record encrypted traffic today and decrypt it once a cryptographically relevant quantum computer exists — 'harvest now, decrypt later'. Shor's algorithm breaks RSA, Diffie-Hellman, and all elliptic-curve cryptography outright. AES and SHA-256 are not flagged, because NIST keeps both. NIST has standardized the replacements — ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) / SLH-DSA (FIPS 205) for signatures — and migrating to them starts with knowing what cryptography you actually have. Lattice builds that inventory, grades it, and turns it into an actionable, CI-gate-able roadmap.",
       "problem": "Most organizations cannot answer a simple question: where is our vulnerable cryptography? RSA and ECC are woven through TLS configs, signing code, certificates, and dependency trees, and there is no single place that lists them. Without an inventory, a post-quantum migration is impossible to plan and impossible to prioritize — and every day of delay extends the window in which today's captured ciphertext can be decrypted later.",
       "motivation": [
         "The migration to post-quantum cryptography is the largest cryptographic transition in the history of computing, and it cannot begin without discovery. A Cryptographic Bill of Materials is to crypto-agility what an SBOM is to supply-chain security.",
@@ -744,35 +813,39 @@
       ],
       "keyMetrics": [
         {
-          "name": "Languages / detectors",
+          "name": "Real projects scanned",
+          "value": "39 (195,540 files)"
+        },
+        {
+          "name": "Reported findings that are correct (sampled)",
+          "value": "93% (210 / 225)"
+        },
+        {
+          "name": "Algorithms found (sampled uses)",
+          "value": "96% (75 / 78)"
+        },
+        {
+          "name": "Public CBOM benchmark",
+          "value": "390 / 410 (95.1%)"
+        },
+        {
+          "name": "Languages",
           "value": "12"
         },
         {
           "name": "Automated tests",
-          "value": "171"
+          "value": "800+"
         },
         {
           "name": "Runtime dependencies",
           "value": "0 (stdlib only)"
-        },
-        {
-          "name": "Output formats",
-          "value": "CBOM JSON · HTML · SARIF 2.1.0"
-        },
-        {
-          "name": "SAST posture",
-          "value": "Bandit-clean + pip-audit in CI"
-        },
-        {
-          "name": "Migration priorities",
-          "value": "P0–P3, per-asset justification"
         }
       ],
       "approach": {
-        "description": "Lattice runs a family of language-aware detectors over a source tree, builds a CBOM of every cryptographic asset it can find, and grades each asset twice — once for quantum status and once for classical status — combining the two into a single migration priority with a one-line justification. It is built for the whole lifecycle of a migration, not just a one-shot scan. (v0.3.0 adds three more language detectors, machine-readable diff JSON, an in-repo [scan] config block in lattice.toml, and additional compliance policy packs.)",
+        "description": "Lattice runs a family of language-aware detectors over a source tree, builds a CBOM of every cryptographic asset it can find, and grades each asset twice — once for quantum status and once for classical status — combining the two into a single migration priority with a one-line justification. It is built for the whole lifecycle of a migration, not just a one-shot scan.",
         "steps": [
           "Detect crypto across twelve surfaces: Python (AST-based), Java/Kotlin (JCA), JS/TS (node:crypto, WebCrypto), Go (import map), C/C++ (OpenSSL/mbedTLS/libsodium), Rust (RustCrypto/openssl/ring), C#/.NET, Ruby, PHP, Swift, config & key material (PEM/certs/keystores/TLS), and dependency manifests.",
-          "Grade each asset for quantum status (Shor-broken / Grover-weakened / safe) and classical status (broken / deprecated / secure) from a reviewed knowledge base.",
+          "Grade each asset for quantum status (Shor-broken / safe) and classical status (broken / deprecated / secure) from a reviewed knowledge base.",
           "Combine the two grades into a P0–P3 priority, raising quantum-broken key establishment to P0 whenever harvest-now-decrypt-later exposure applies.",
           "Emit CBOM JSON for compliance tooling, a self-contained offline HTML report for humans, and SARIF for code-scanning UIs; gate merges with --fail-on P0.",
           "Support the migration lifecycle: accepted-risk suppression with a mandatory reason + optional expiry (lattice.toml), deterministic drift detection (lattice diff), and compliance policy packs (--policy cnsa2)."
@@ -808,8 +881,8 @@
             "Classically broken today (MD5, SHA-1, DES, RC4) or broken usage (ECB) → P0.",
             "Quantum-broken WITH harvest-now-decrypt-later exposure (RSA/DH/ECDH key establishment) → P0.",
             "Quantum-broken signatures (ECDSA, EdDSA, DSA, RSA-as-signature) → P1.",
-            "Deprecated (3DES, Blowfish, TLS 1.0/1.1) or Grover-weakened ciphers/KDFs (AES-128, PBKDF2) → P2.",
-            "Grover-weakened hashes still usable today (SHA-256) → P3; quantum-resistant + classically secure (AES-256-GCM, ChaCha20, ML-KEM, SHA-3) → none."
+            "Deprecated (3DES, Blowfish, TLS 1.0/1.1) or risky use such as CBC without authentication → P2.",
+            "Broken algorithm in a declared non-security use (usedforsecurity=False) → P3; AES at any key size, SHA-256, ChaCha20-Poly1305, ML-KEM and ML-DSA → none."
           ]
         },
         {
@@ -827,8 +900,12 @@
           "steps": []
         }
       ],
-      "results": "Run over its own Python test fixtures, Lattice scans 3 files and reports 4 findings — two P0s (a hashlib.md5 call, classically broken today; and an RSA-2048 key generation that is both quantum-broken and HNDL-exposed, with an ML-KEM/FIPS-203 remediation) and two compliant assets (AES-256-GCM and ChaCha20-Poly1305) — for a readiness score of 50/100 and a non-zero exit under --fail-on P0. Every finding carries its file, line, matched snippet, confidence, and a one-line justification. Output is byte-deterministic, which is what makes lattice diff meaningful in CI.",
+      "results": "Run on 39 well-known projects at pinned commits, from WordPress and Redis to Kafka, Bitcoin Core and Signal, Lattice read 195,540 files and reported 10,842 findings in 17 minutes on one laptop without a crash. Accuracy was judged by reading the code behind random samples from 13 projects it had never been run on: 93% of reported findings were correct (210 of 225), and 96% of real uses had their algorithm in the inventory (75 of 78), though only 68% were reported at their exact line. On a public CBOM benchmark it finds 390 of 410 cases (95.1%) with no false alarms on the clean files, up from 193 in version 0.4; that score comes from the project's own scoring script. A low readiness score is not a security hole: most findings are ordinary RSA and elliptic curves that are fine today and have a deadline.",
       "resultsHighlights": [
+        {
+          "label": "Measured accuracy",
+          "value": "93% of sampled findings correct; 96% of sampled uses have their algorithm inventoried"
+        },
         {
           "label": "Coverage",
           "value": "12 languages + config/key-material + dependency manifests in one pass"
@@ -847,27 +924,47 @@
         }
       ],
       "performanceMetrics": {
-        "description": "Real depth-1 public-repo audits (v0.2.0, 2026-07-14), with a sample of P0/P1 findings hand-verified against each project's known design. No crashes, deterministic output across repeat runs.",
+        "description": "Eight of the 39 projects scanned with version 0.5 (December 2026, pinned commits). The readiness score falls with the weighted share of findings that need migration; “post-quantum” is the share of key establishment already protected.",
         "metricsTable": [
           {
-            "metric": "paramiko — Python SSH",
-            "value": "Score 54 · 43 findings (13 P0)",
-            "notes": "ECDSA/ECDH/RSA kex + host keys, SHA-1 host hashing, MD5 fingerprints, bcrypt KDF — spot-checks matched real design"
+            "metric": "OpenSSH",
+            "value": "Score 60 · 60% post-quantum",
+            "notes": "C · 917 files · 693 findings · 7 s"
           },
           {
-            "metric": "FiloSottile/age — Go encryption",
-            "value": "Score 62 · 30 findings (9 P0)",
-            "notes": "ChaCha20-Poly1305 ×8, X25519 ×5, scrypt, HMAC — matches age's published design precisely"
+            "metric": "Signal (libsignal)",
+            "value": "Score 91 · 88% post-quantum",
+            "notes": "Rust · 1,869 files · 295 findings · 11 s"
           },
           {
-            "metric": "auth0/node-jsonwebtoken — JS JWT",
-            "value": "Score 26 · 25 findings (12 P0)",
-            "notes": "RSA ×11 / ECDSA ×7 (RS256/ES256), SHA-1-signed test certs via the DER parser"
+            "metric": "Deno",
+            "value": "Score 67 · 29% post-quantum",
+            "notes": "Rust · 14,756 files · 1,200 findings · 58 s"
           },
           {
-            "metric": "CPython 3.11 stdlib (~5,800 files)",
-            "value": "173 findings in ~72s",
-            "notes": "58 P0 / 17 P1 / 49 P2 / 8 P3 / 41 compliant; 171/173 high confidence; zero crashes"
+            "metric": "HashiCorp Vault",
+            "value": "Score 56 · 8% post-quantum",
+            "notes": "Go · 9,662 files · 1,031 findings · 39 s"
+          },
+          {
+            "metric": "Apache Kafka",
+            "value": "Score 83 · 0% post-quantum",
+            "notes": "Java · 7,726 files · 117 findings · 34 s"
+          },
+          {
+            "metric": "Bitcoin Core",
+            "value": "Score 63 · 0% post-quantum",
+            "notes": "C++ · 3,088 files · 354 findings · 29 s"
+          },
+          {
+            "metric": "WordPress",
+            "value": "Score 38 · 0% post-quantum",
+            "notes": "PHP · 5,312 files · 366 findings · 76 s"
+          },
+          {
+            "metric": "Redis",
+            "value": "Score 24 · 0% post-quantum",
+            "notes": "C · 1,959 files · 21 findings · 21 s"
           }
         ],
         "figures": [
@@ -928,10 +1025,11 @@
         "Static analysis misses dynamically selected algorithms (hashlib.new(user_config), runtime key sizes); absence of findings is not evidence of absence of crypto.",
         "Regex-based detectors (Java, JS, C/C++, config) have documented false positives in dead code and test suites; every finding carries an honest confidence level.",
         "A CBOM is an inventory, not a proof of correct usage — AES-256-GCM with a reused nonce is compliant in the report and broken in practice.",
-        "Key sizes are often undeterminable and are reported conservatively (bare AES treated as <256-bit, with a note explaining why)."
+        "Container images and live servers are not scanned, and compiled files are read for imports, names and constants rather than analysed.",
+        "RSA keys whose purpose is unclear count as key establishment (P0); if a file only signs with them they are P1."
       ],
       "roadmap": [
-        "Tool paper in preparation: “Lattice: A Zero-Dependency, Prioritized Cryptographic Bill of Materials Generator for Multi-Language Codebases” — plus a citable Zenodo DOI release.",
+        "Tool paper in preparation: “Lattice: A Zero-Dependency, Prioritized Cryptographic Bill of Materials Generator for Multi-Language Codebases”.",
         "Broaden dynamic-usage detection where AST information is available.",
         "Additional compliance policy packs beyond CNSA 2.0.",
         "Expanded key-material and certificate-chain analysis."
@@ -962,12 +1060,12 @@
         "caption": "The transparent scoring model: quantum status × classical status → a P0–P3 priority, with harvest-now-decrypt-later escalation raising quantum-broken key establishment to P0."
       },
       "datasetInfo": {
-        "description": "Lattice was audited against real public repositories, not just synthetic fixtures: depth-1 clones of deliberately different projects, scanned with all detectors, with a sample of P0/P1 findings hand-verified against each project's known cryptographic design.",
+        "description": "Lattice is measured on real public repositories, not just fixtures: 39 well-known projects at fixed commits, plus random samples judged by hand from 13 projects the tool had never seen.",
         "highlights": [
-          "paramiko (Python SSH), FiloSottile/age (Go encryption), and auth0/node-jsonwebtoken (JS JWT) — each cross-checked against its documented cryptography",
-          "CPython 3.11 standard library — ~5,800 files scanned in ~72s with zero crashes",
-          "Dogfood run on Lattice's own 54 files",
-          "Conservative behaviors documented rather than hidden (e.g. bare RSA keygen scored as key establishment when the call site can't prove signature usage)"
+          "39 projects, 195,540 files, 10,842 findings, 17 minutes on one laptop, no crashes",
+          "Precision sample: 210 of 225 reported findings correct",
+          "Recall sample: 75 of 78 uses had their algorithm in the inventory; 53 of 78 were reported at their exact line",
+          "Public CBOM benchmark: 390 of 410 known cases, no false alarms on clean files"
         ]
       },
       "comparisonTable": {
@@ -1025,7 +1123,7 @@
       },
       "engineeringRigor": [
         {
-          "value": "171",
+          "value": "800+",
           "label": "tests"
         },
         {
@@ -1037,12 +1135,12 @@
           "label": "languages"
         },
         {
-          "value": "Bandit",
-          "label": "SAST clean"
+          "value": "93%",
+          "label": "findings correct"
         },
         {
           "value": "offline",
-          "label": "no network"
+          "label": "scan"
         }
       ],
       "backboneArchitectureDiagram": {
@@ -1058,8 +1156,8 @@
       "categories": [
         "Cybersecurity"
       ],
-      "tagline": "Statically analyzes GitHub Actions, GitLab CI, and Jenkins pipelines through one normalized model — and scores every finding by whether attacker-controlled input can actually reach it.",
-      "metric": "3 Platforms · 66 Real Pipelines · 100/100 Self-Scan",
+      "tagline": "Statically analyzes GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and Forgejo/Gitea through one normalized model, and reports the attack paths an outsider could follow to your secrets.",
+      "metric": "5 CI Systems · 1,041 Real Pipelines · 559 Tests",
       "tags": [
         "GitHub Actions",
         "GitLab CI",
@@ -1070,8 +1168,8 @@
         "SARIF",
         "Supply Chain"
       ],
-      "description": "CI/CD pipelines hold repository secrets, carry write-capable tokens, and routinely execute code from untrusted pull requests. One misconfiguration — a pull_request_target job that checks out PR code, a PR title interpolated into a shell line, a third-party action on a mutable tag — turns that combination into full repository compromise. Portcullis detects those misconfigurations statically and, unlike a linter, scores them by context: the same flaw is one severity level more dangerous wherever attacker-controlled input can reach it. Packaged as a PEP 561-typed, src-layout PyPI distribution with a MkDocs docs site and CodeQL CI — its own SHA-pinned, least-privilege release/CI workflows pass Portcullis's own dogfood scan at 100/100.",
-      "overview": "Portcullis normalizes GitHub Actions, GitLab CI, and Jenkins into a single Pipeline model, then runs one set of rules (R1–R6) across all three platforms. Its distinguishing idea is trigger-context escalation: a `curl | bash` step on `push` is P2 hygiene, but the identical step reachable from `pull_request_target` escalates toward P0 because an attacker can now control what runs. Confidence is a first-class property — LOW-confidence findings hard-cap at P3 (surface, don't block), hygiene findings can't corroborate into P0, and Jenkins/Groovy findings are honestly capped at MEDIUM. Output is deterministic JSON, self-contained HTML, SARIF 2.1.0, and PR-comment Markdown, each with a documented 0–100 score.",
+      "description": "CI/CD pipelines hold repository secrets, carry write-capable tokens, and routinely execute code from untrusted pull requests. One misconfiguration — a pull_request_target job that checks out PR code, a PR title interpolated into a shell line, a third-party action on a mutable tag — turns that combination into full repository compromise. Portcullis detects those misconfigurations statically and, unlike a linter, scores them by context: the same flaw is one severity level more dangerous wherever attacker-controlled input can reach it. Version 0.2 adds Azure Pipelines and Forgejo/Gitea, cross-file taint, end-to-end attack paths and autofixes that are verified by re-scanning. It scans its own pipelines, including its GitHub Action, at 100/100 in CI.",
+      "overview": "Portcullis normalizes GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and Forgejo/Gitea Actions into a single pipeline model, then runs 45 checks in seven families (R1–R7) across all of them. Its distinguishing idea is trigger-context escalation: a `curl | bash` step on `push` is hygiene, but the identical step reachable from `pull_request_target` escalates because an attacker can now control what runs. Taint is followed through env, outputs, reusable workflows and composite actions, and where a foothold links to secrets, a write token, OIDC, a self-hosted runner or a release, it reports the whole attack path: entry → foothold → capability. LOW-confidence findings are capped at P3, so they surface without blocking. Output is deterministic JSON, HTML, SARIF 2.1.0, Markdown, GitHub annotations and GitLab Code Quality.",
       "problem": "The 2026 comparative study of nine pipeline scanners found that no single scanner covers all weakness categories, and most are single-platform (zizmor and actionlint are GitHub-only). Meanwhile the highest-impact CI vulnerabilities are precisely the ones that depend on context — an injection sink is only critical if an untrusted trigger can reach it — and per-rule severities can't express that. Teams running GitLab and Jenkins were left with far less tooling than GitHub users, and the tools they did have produced noise that buried the findings that mattered.",
       "motivation": [
         "CI/CD is now a primary target: pipelines are where secrets, write tokens, and untrusted PR code all meet, and a single misconfigured trigger can mean full repo compromise.",
@@ -1080,38 +1178,43 @@
       ],
       "keyMetrics": [
         {
-          "name": "Platforms (one normalized model)",
-          "value": "GitHub · GitLab · Jenkins"
+          "name": "CI systems (one normalized model)",
+          "value": "GitHub · GitLab · Jenkins · Azure · Forgejo/Gitea"
         },
         {
           "name": "Real pipeline files evaluated",
-          "value": "66 across 10 OSS projects"
+          "value": "1,041 across 30 projects"
         },
         {
-          "name": "Scan time (66 files)",
-          "value": "~1.4s, zero crashes"
+          "name": "Scan time (1,041 files)",
+          "value": "12.4s, zero crashes"
         },
         {
-          "name": "Secret-value leaks across 4 output formats",
-          "value": "0"
+          "name": "Checks",
+          "value": "45 in 7 families (R1–R7)"
         },
         {
-          "name": "Detection rule families",
-          "value": "R1–R6"
+          "name": "OWASP CI/CD Top 10 risks covered",
+          "value": "9 of 10"
         },
         {
-          "name": "Portcullis' own pipeline self-scan",
+          "name": "Automated tests",
+          "value": "559 (97% coverage)"
+        },
+        {
+          "name": "Own pipeline self-scan",
           "value": "100/100"
         }
       ],
       "approach": {
-        "description": "Portcullis parses each platform with a line-number-preserving parser, normalizes it into one Pipeline model, runs taint analysis to establish reachability from untrusted triggers, applies the R1–R6 rules once against the model, then folds findings into P0–P3 priorities through a transparent risk model. Every stage is offline and deterministic.",
+        "description": "Portcullis parses each platform with a line-number-preserving parser, normalizes it into one Pipeline model, runs taint analysis to establish reachability from untrusted triggers, applies the R1–R7 rules once against the model, then folds findings into P0–P3 priorities through a transparent risk model. Every stage is offline and deterministic.",
         "steps": [
-          "Parse GitHub Actions, GitLab CI, and Jenkinsfiles into one normalized Pipeline model (via ruamel.yaml for line-accurate positions).",
+          "Parse GitHub Actions, GitLab CI, Jenkinsfiles, Azure Pipelines and Forgejo/Gitea workflows into one normalized Pipeline model (via ruamel.yaml for line-accurate positions).",
           "Run taint analysis: mark jobs reachable from untrusted triggers (pull_request_target, workflow_run, MR untrusted context, CHANGE_* variables).",
-          "Apply rules R1–R6: dangerous triggers, expression injection, pinning, token permissions, secret exposure, and step integrity.",
+          "Apply rules R1–R7: dangerous triggers, expression injection, supply chain, token permissions, secret exposure, step integrity, and unsound conditions.",
           "Escalate: any finding inside a job reachable from an untrusted trigger gets +1 severity; LOW confidence hard-caps at P3; two distinct MEDIUM+ rules on one job corroborate up a level (hygiene excluded).",
-          "Emit JSON + self-contained HTML + SARIF 2.1.0 + PR-comment Markdown, each with a 0–100 score, and gate CI with --fail-on."
+          "Link findings into attack paths (entry → foothold → capability), followed across reusable workflows, composite actions and workflow_run artifact chains.",
+          "Emit JSON + self-contained HTML + SARIF 2.1.0 + Markdown + GitHub and GitLab annotations, with a 0–100 score and A–F grade, and gate CI with --fail-on or --fail-on-attack-path."
         ]
       },
       "architectureComponents": [
@@ -1121,15 +1224,15 @@
         },
         {
           "name": "platforms/ — parsers",
-          "description": "github_actions, gitlab_ci, and jenkins parsers that each map their native format into the one shared Pipeline model."
+          "description": "github_actions (also Forgejo/Gitea), gitlab_ci, jenkins and azure_pipelines parsers that each map their native format into the one shared Pipeline model."
         },
         {
-          "name": "rules/ — R1–R6",
-          "description": "Six rule families written against the normalized model, so every rule runs on all three platforms automatically."
+          "name": "rules/ — R1–R7",
+          "description": "Seven rule families written against the normalized model, so every rule runs on every supported platform automatically."
         },
         {
           "name": "emitters/ — output",
-          "description": "Deterministic JSON, a self-contained offline HTML report, SARIF 2.1.0, and PR-comment Markdown — with detected secrets always redacted."
+          "description": "Deterministic JSON, a self-contained offline HTML report, SARIF 2.1.0, Markdown, GitHub annotations and GitLab Code Quality — with detected secrets always redacted."
         }
       ],
       "algorithmDetails": [
@@ -1162,28 +1265,28 @@
           ]
         }
       ],
-      "results": "Portcullis was run against 66 real pipeline files from 10 well-known OSS projects (flask, fastapi, requests, actions/runner, gitlab-runner, jenkinsci/pipeline-examples, and more). It completed in ~1.4s with zero crashes; malformed files degraded to LOW findings rather than failing, and there were zero secret-value leaks across all four output formats. Well-maintained repos scored 95–100 and problematic ones scored low with actionable findings. Head-to-head against zizmor 1.27.0 it showed directional agreement on repo health — and additionally scanned the GitLab and Jenkins files that zizmor reports 'no audit was performed' on. The evaluation dataset itself caught two calibration bugs (P0 over-escalation of hygiene; plaintext-secret false positives), both fixed with regression tests, cutting dataset-wide false P0s from 9 to 3 and plaintext false positives from 9 to 0.",
+      "results": "Portcullis 0.2 was run on 1,041 pipeline files from 30 well-known projects (pytorch, next.js, react, grafana, vscode, dotnet/runtime, kafka, gitlab-runner, mesa, forgejo and others), each pinned to an exact commit. It took 12.4 seconds with zero crashes. The run exposed 15 parser and precision problems in the tool itself, all fixed with regression tests. It reported 8 attack paths, all at MEDIUM confidence or below; each was reviewed by hand and none was confirmed exploitable. An earlier head-to-head with zizmor 1.27.0 showed the two tools agreeing on which repositories are healthy, with Portcullis also covering the GitLab and Jenkins files zizmor does not audit.",
       "resultsHighlights": [
         {
           "label": "Real-world proof",
-          "value": "66 pipelines, 10 OSS projects, ~1.4s, zero crashes"
+          "value": "1,041 pipelines, 30 projects, 12.4s, zero crashes"
+        },
+        {
+          "label": "Attack paths",
+          "value": "Entry → foothold → capability, across files, also exported as SARIF codeFlows"
+        },
+        {
+          "label": "Verified autofix",
+          "value": "Each fix is re-scanned and rolled back if it adds any finding"
         },
         {
           "label": "Dogfood",
-          "value": "Portcullis passes its own scan at 100/100 (enforced by test_dogfood.py)"
-        },
-        {
-          "label": "Safety",
-          "value": "0 secret-value leaks across JSON/HTML/SARIF/Markdown; secrets always redacted"
-        },
-        {
-          "label": "Calibration",
-          "value": "Dataset-driven fixes cut false P0s 9→3 and plaintext FPs 9→0"
+          "value": "Scans its own pipelines at 100/100 in CI"
         }
       ],
       "comparisonTable": {
         "label": "Head-to-head vs zizmor 1.27.0 (identical inputs, offline, config-free)",
-        "caption": "zizmor is the strongest GitHub-only comparison. The tools agree directionally on repo health but differ by design on calibration philosophy — and Portcullis additionally scans the GitLab/Jenkins files zizmor cannot.",
+        "caption": "zizmor is the strongest GitHub-only comparison. The tools agree directionally on repo health but differ by design on calibration philosophy — and Portcullis additionally scans the GitLab/Jenkins files zizmor cannot. Measured with version 0.1.",
         "columns": [
           "Project",
           "zizmor",
@@ -1230,8 +1333,8 @@
         },
         {
           "approach": "Portcullis",
-          "strength": "One model across 3 platforms + context escalation + architecture-level noise control + 4 output formats",
-          "weakness": "Jenkins/Groovy parsing is best-effort (capped at MEDIUM); reusable workflows followed shallowly"
+          "strength": "One model across 5 CI systems + context escalation + architecture-level noise control + attack paths",
+          "weakness": "Jenkins/Groovy parsing is best-effort (capped at MEDIUM); remote reusable workflows are not fetched"
         }
       ],
       "comparativeConclusion": "Independently, both tools rank the same projects healthy vs. problematic — corroboration that Portcullis catches real issues, not noise — while its priority-first calibration and multi-platform reach cover ground zizmor structurally can't.",
@@ -1255,14 +1358,13 @@
       ],
       "knownLimitations": [
         "Static reachability is approximate — confidence marks that honestly, and a clean scan is evidence, not proof.",
-        "Reusable/called workflows are followed only shallowly.",
+        "Remote reusable workflows and actions are not fetched, because the scan stays offline.",
         "Jenkins/Groovy parsing is best-effort and capped at MEDIUM confidence.",
-        "High-entropy secret detection has false positives, surfaced at LOW confidence; .gitignore support is a pragmatic subset."
+        "High-entropy secret detection has false positives, surfaced at LOW confidence."
       ],
       "roadmap": [
         "Research manuscript in preparation: “Portcullis: Trigger-Context Reachability for Multi-Platform CI/CD Pipeline Security Analysis” — targeting an arXiv preprint / software-security workshop.",
         "Deeper reusable-workflow following across repositories.",
-        "More platforms behind the same normalized model.",
         "Expanded taint sources for emerging trigger types."
       ],
       "techStack": [
@@ -1281,7 +1383,7 @@
       "systemArchitectureDiagram": {
         "src": "/projects/portcullis/architecture.svg",
         "alt": "Portcullis architecture",
-        "caption": "Portcullis normalizes GitHub Actions, GitLab CI, and Jenkins into one Pipeline model; rules R1–R6 run once against that model, and taint analysis establishes reachability from untrusted triggers."
+        "caption": "Portcullis normalizes GitHub Actions, GitLab CI, and Jenkins into one Pipeline model; rules R1–R7 run once against that model, and taint analysis establishes reachability from untrusted triggers."
       },
       "flowDiagram": {
         "src": "/projects/portcullis/pwn-request-flow.svg",
@@ -1289,46 +1391,40 @@
         "caption": "The pwn-request pattern Portcullis elevates: a pull_request_target job checks out and runs attacker-controlled PR code with repository secrets in scope — a P2 hygiene step on push becomes a P0 here."
       },
       "datasetInfo": {
-        "description": "Evaluated on 66 real pipeline files from 10 well-known OSS projects across all three platforms (not synthetic fixtures): flask/click, fastapi, requests, actions/runner, spring-petclinic (GitHub Actions); gitlab-runner, gitlab cli, common-ci-tasks (GitLab CI); jenkinsci/pipeline-examples (Jenkins).",
+        "description": "Evaluated on 1,041 real pipeline files from 30 well-known projects covering every supported CI system, each pinned to an exact commit so the run can be repeated.",
         "highlights": [
-          "66 files scanned in ~1.4s with zero crashes; 2 genuine parse failures degraded to LOW R0 findings, never crashes",
-          "0 secret-value leaks across JSON + HTML + SARIF + Markdown on the entire dataset",
-          "Aggregate priority mix improved from P0:9 P1:27 P2:72 P3:30 to P0:3 P1:33 P2:72 P3:21 after two dataset-driven calibration fixes",
-          "The 3 remaining P0s are a single genuine true-positive class: repository secrets used in workflow_run-triggered jobs (MEDIUM confidence)"
+          "1,041 files in 12.4s with zero crashes",
+          "15 parser and precision problems found in the tool itself and fixed, each with a regression test",
+          "8 attack paths reported, all at MEDIUM confidence or below and all reviewed by hand; none confirmed exploitable"
         ]
       },
       "performanceMetrics": {
-        "description": "Real-world scores on the 66-file, 10-project dataset — ~1.4s total, zero crashes, zero secret-value leaks across all four output formats. Scores track repo health, and the run itself caught two calibration bugs (P0 over-escalation of hygiene; plaintext-secret false positives), both fixed with regression tests that cut dataset-wide false P0s from 9 to 3 and plaintext FPs from 9 to 0.",
+        "description": "Coverage of the version 0.2 evaluation: 1,041 files from 30 projects at pinned commits, scanned in 12.4 seconds with no crashes.",
         "metricsTable": [
           {
-            "metric": "gitlab-runner",
-            "value": "100/100",
-            "notes": "clean"
+            "metric": "GitHub Actions",
+            "value": "662 files",
+            "notes": "pytorch, next.js, react, grafana, terraform, node, cpython, fastapi"
           },
           {
-            "metric": "flask / click",
-            "value": "95/100",
-            "notes": "first-party pinning hygiene (worst P2)"
+            "metric": "Azure Pipelines",
+            "value": "318 files",
+            "notes": "vscode, dotnet/runtime, terminal"
           },
           {
-            "metric": "requests / common-ci-tasks",
-            "value": "85/100",
-            "notes": "pinning + permissions hygiene (P1/P2)"
+            "metric": "Forgejo / Gitea",
+            "value": "34 files",
+            "notes": "forgejo, forgejo runner, gitea act_runner"
           },
           {
-            "metric": "spring-petclinic",
-            "value": "27/100",
-            "notes": "unverified downloads + broad permissions (P1)"
+            "metric": "GitLab CI",
+            "value": "21 files",
+            "notes": "gitlab-runner, inkscape, fdroidserver, GNOME gtk, mesa"
           },
           {
-            "metric": "actions/runner",
-            "value": "0/100",
-            "notes": "third-party pinning + broad-write on release jobs (P1)"
-          },
-          {
-            "metric": "fastapi",
-            "value": "0/100",
-            "notes": "secrets used in workflow_run-triggered jobs (P0, MEDIUM confidence)"
+            "metric": "Jenkins",
+            "value": "6 files",
+            "notes": "jenkins, kafka, maven, pipeline-examples"
           }
         ],
         "figures": [
@@ -1346,28 +1442,24 @@
       },
       "engineeringRigor": [
         {
-          "value": "175",
+          "value": "559",
           "label": "tests"
         },
         {
-          "value": "100/100",
-          "label": "own self-scan"
+          "value": "97%",
+          "label": "coverage"
         },
         {
-          "value": "3",
-          "label": "platforms"
+          "value": "5",
+          "label": "CI systems"
         },
         {
           "value": "1",
           "label": "runtime dep"
         },
         {
-          "value": "deterministic",
-          "label": "byte-identical"
-        },
-        {
-          "value": "95%",
-          "label": "coverage"
+          "value": "100/100",
+          "label": "own self-scan"
         }
       ]
     },
@@ -1378,8 +1470,8 @@
       "categories": [
         "Cybersecurity"
       ],
-      "tagline": "Catches the supply-chain attacks that have no CVE — typosquatting, dependency confusion, install-time malware, and lockfile tampering — across npm, PyPI, Go, and Cargo, fully offline.",
-      "metric": "4 Ecosystems · 136 Tests · 0 False Positives",
+      "tagline": "Catches the supply-chain attacks that have no CVE (typosquats, dependency confusion, install-time malware, tampered lockfiles, and files that run code when you open a folder) across npm, PyPI, Go and Cargo, fully offline.",
+      "metric": "4 Ecosystems · 1,200 Malware Samples · 550+ Tests",
       "tags": [
         "Typosquatting",
         "Dependency Confusion",
@@ -1389,8 +1481,8 @@
         "SARIF",
         "Offline"
       ],
-      "description": "Stowaway is an offline software supply-chain integrity scanner. It catches the attacks that have no CVE: attackers publish typosquats one keystroke from famous names and wait for a mistyped install; they exploit dependency confusion by registering your internal package names on public registries so resolvers fetch their code instead of yours; and they hide install-hook malware — code that runs the moment a package is installed, before you ever import it — behind obfuscation and tampered lockfiles. Stowaway detects all four, across npm, PyPI, Go, and Cargo. Publicly released as v0.1.0 (Aug 2026): PyPI-packaged (src-layout), documented with a MkDocs site, CodeQL-hardened in CI, and citable via CITATION.cff.",
-      "overview": "Stowaway is fully offline (zero network I/O at scan time), fully static (scanned code is never executed), and deterministic (same input → byte-identical output). A single pass walks the tree with size caps and .gitignore awareness, hands each ecosystem's manifests/lockfiles/install-hooks to its parser, runs all five rule families over the resulting ScanContext, folds findings into per-package priorities via a transparent risk model, and emits JSON, self-contained HTML, and SARIF 2.1.0 with a --fail-on CI merge gate. It complements CVE/SCA scanners rather than replacing them.",
+      "description": "Stowaway is an offline software supply-chain integrity scanner. It catches the attacks that have no CVE: attackers publish typosquats one keystroke from famous names and wait for a mistyped install; they exploit dependency confusion by registering your internal package names on public registries so resolvers fetch their code instead of yours; and they hide install-hook malware — code that runs the moment a package is installed, before you ever import it — behind obfuscation and tampered lockfiles. Stowaway detects all of these across npm, PyPI, Go and Cargo. Version 0.2 adds known-malware data (52,000 names), files that run code when a project is opened, a pull-request diff mode, package checks before install, and an MCP server so coding agents can vet a name first.",
+      "overview": "Stowaway is fully offline (zero network I/O at scan time), fully static (scanned code is never executed), and deterministic (same input → byte-identical output). A single pass walks the tree with size caps and .gitignore awareness, hands each ecosystem's manifests/lockfiles/install-hooks to its parser, runs all nine rule families over the resulting ScanContext, folds findings into per-package priorities via a transparent risk model, and emits JSON, self-contained HTML, and SARIF 2.1.0 with a --fail-on CI merge gate. It complements CVE/SCA scanners rather than replacing them.",
       "problem": "Classic vulnerability scanners match known CVEs — but the fastest-growing supply-chain attacks have no CVE at all. A typosquat, a confused internal dependency, or a malicious postinstall hook is a brand-new package doing exactly what its author intended; there is nothing in a vulnerability database to match. These attacks succeed at install time, before any code review or import, and they are invisible to tools built around a CVE feed.",
       "motivation": [
         "Install-time is the critical window: a malicious postinstall/preinstall hook runs the moment a package is installed, harvesting environment secrets or dropping a payload before a developer ever imports or reviews the code.",
@@ -1399,38 +1491,43 @@
       ],
       "keyMetrics": [
         {
+          "name": "Malicious packages that run at install, rated P0/P1 (npm hijacked / npm / PyPI)",
+          "value": "95% / 85% / 84%"
+        },
+        {
+          "name": "Alarms on popular clean packages",
+          "value": "7 of 737 (0.9%)"
+        },
+        {
+          "name": "P0 alarms in 6,687 new packages",
+          "value": "1, and it was real malware"
+        },
+        {
           "name": "Ecosystems",
           "value": "npm · PyPI · Go · Cargo"
         },
         {
           "name": "Automated tests",
-          "value": "136 passing"
+          "value": "550+ (96% coverage)"
         },
         {
           "name": "Runtime dependencies",
           "value": "0 (stdlib only)"
         },
         {
-          "name": "Network I/O at scan time",
-          "value": "None (fully offline)"
-        },
-        {
-          "name": "Calibration on 153 real deps",
-          "value": "0 false positives (100/100 on all 4 projects)"
-        },
-        {
           "name": "5,000-package lockfile scan",
-          "value": "~1.0s"
+          "value": "~0.6s"
         }
       ],
       "approach": {
-        "description": "Stowaway runs five rule families over a normalized ScanContext, resolves combination escalations first (the classic exfiltration shape), then corroborates independent signals into per-package priorities via a transparent, printed formula. Every finding carries a confidence because heuristics are probabilistic — and Stowaway says so.",
+        "description": "Stowaway runs nine rule families over a normalized ScanContext, resolves combination escalations first (the classic exfiltration shape), then corroborates independent signals into per-package priorities via a transparent, printed formula. Every finding carries a confidence because heuristics are probabilistic — and Stowaway says so.",
         "steps": [
           "Walk the tree (excluding vendored trees and .gitignore'd paths, with size caps) and hand each ecosystem's manifests, lockfiles, and install hooks to its parser.",
           "R1 Typosquatting: Damerau-Levenshtein distance 1–2 (length-scaled), keyboard adjacency, homoglyphs, transpositions, plus structural transforms (prefix/suffix augmentation, token reordering, pluralization, delimiter changes, npm scope-strip), compared against a bundled popularity corpus.",
           "R2 Dependency confusion: internal-namespace names (--internal-prefix) resolvable from public registries, and mixed-registry lockfiles.",
           "R3 Install-time behavior (B1–B7): network at install, env harvesting, credential-path access, obfuscation, payload drop (incl. decoded-payload magic-byte detection), and persistence — with pairwise combination escalation to CRITICAL.",
-          "R4 Lockfile integrity + R5 structural signals: manifest↔lock drift, missing/downgraded integrity hashes, registry-URL anomalies, implausible version jumps, deep transitive chains; then fold into priorities and emit."
+          "R4 Lockfile integrity + R5 structural signals: manifest↔lock drift, missing/downgraded integrity hashes, registry-URL anomalies, implausible version jumps, deep transitive chains; then fold into priorities and emit.",
+          "R6 known malware, R7 files that run when a folder is opened, R8 dangerous GitHub workflow patterns, and R9 weakened install settings complete the rule set; `diff` mode reports only what a branch introduces."
         ]
       },
       "architectureComponents": [
@@ -1439,16 +1536,16 @@
           "description": "A four-method Ecosystem ABC per registry (npm, PyPI, Go, Cargo) that parses manifests, lockfiles, and install hooks into one ScanContext."
         },
         {
-          "name": "Rule families (R1–R5)",
-          "description": "Typosquatting, dependency confusion, install-time behavior (B1–B7), lockfile integrity, and structural signals — each grounded in the detection literature (SpellBound, TypoGard, GuardDog, OSSGadget)."
+          "name": "Rule families (R1–R9)",
+          "description": "Typosquatting, dependency confusion, install-time behavior (B1–B7), lockfile integrity, structural signals, known malware, runs-when-opened files, workflow mistakes, and install policy — each grounded in the detection literature (SpellBound, TypoGard, GuardDog, OSSGadget)."
         },
         {
           "name": "Risk model",
-          "description": "Combination escalations resolve first, corroboration outranks isolated signals, and the project score = 100 − 40·P0 − 15·P1 − 5·P2 − 1·P3 (floored at 0), printed in every report footer."
+          "description": "Combination escalations resolve first, corroboration outranks isolated signals, and the project score = 100 − 40·P0 − 15·P1 − min(30, 5·P2) − min(10, P3) (floored at 0), printed in every report footer."
         },
         {
           "name": "Popularity corpus",
-          "description": "Bundled per-ecosystem name lists (782 names across 4 ecosystems) that typosquat detection compares against; versioned, and replaceable with --corpus DIR."
+          "description": "Bundled per-ecosystem name lists that typosquat detection compares against; versioned, and replaceable with --corpus DIR."
         },
         {
           "name": "Emitters",
@@ -1480,51 +1577,56 @@
           "description": "Corroboration outranks isolated signals, and the score is a printed formula rather than a black box.",
           "steps": [
             "Two independent MEDIUM findings on one package beat one low-confidence HIGH.",
-            "Project score = 100 − 40·P0 − 15·P1 − 5·P2 − 1·P3, floored at 0, printed in every report footer."
+            "Project score = 100 − 40·P0 − 15·P1 − min(30, 5·P2) − min(10, P3), floored at 0, printed in every report footer."
           ]
         }
       ],
-      "results": "On the bundled demo, Stowaway trips the P0 gate on two packages: one whose install hook combines an install-time network call with bulk environment harvesting (escalated to CRITICAL) and also embeds a base64 literal that decodes to an ELF binary; and an internal package name that resolves from the public registry (dependency confusion). The non-zero exit blocks the merge. Calibrated against the unmodified upstream manifests of Flask, Express, ripgrep, and kubectl — 153 real dependencies across all four ecosystems — Stowaway produced zero false positives, with every project scoring 100/100.",
+      "results": "Version 0.2 was scored on 1,200 real malicious packages held back while the rules were written, with its known-malware list switched off. Of those that run code at install, it rated 95% of hijacked npm packages, 85% of malicious npm packages and 84% of malicious PyPI packages P0 or P1. Two caveats matter: counting each hijacking payload only once drops the first figure to 56%, and over all samples, including packages that do nothing at install, the figures are 81%, 57% and 78%. Among 737 popular clean packages it raised 7 such alarms, and none of 30 well-known repositories has a P0. Pointed at 6,687 newly published packages, it gave one a P0, and that one was real malware, nine hours old.",
       "resultsHighlights": [
         {
-          "label": "Calibration",
-          "value": "153 real deps across 4 ecosystems → 0 false positives"
+          "label": "Real malware",
+          "value": "95% / 85% / 84% of held-out packages that run code at install rated P0 or P1"
+        },
+        {
+          "label": "Quiet on good code",
+          "value": "7 alarms across 737 popular packages; no P0 in 30 well-known repositories"
+        },
+        {
+          "label": "Found in the wild",
+          "value": "1 P0 in 6,687 new packages: real malware, nine hours old"
         },
         {
           "label": "Speed",
-          "value": "~13ms typical project; ~1.0s for a 5,000-package lockfile (CPU-bound, offline)"
-        },
-        {
-          "label": "Determinism",
-          "value": "Same input → byte-identical output, enabling meaningful baselines"
-        },
-        {
-          "label": "Provably safe repo",
-          "value": "Every fixture is a benign mimic, enforced by an automated inertness guard"
+          "value": "~0.6s for a 5,000-package lockfile, offline"
         }
       ],
       "performanceMetrics": {
-        "description": "Measured on the reference machine (Python 3.11, cold corpus warmed once). No network round-trips means latency is CPU-bound and identical offline.",
+        "description": "Held-out packages that run code at install, from Datadog's public malicious-package dataset, with the known-malware list switched off (version 0.2, December 2026). No other scanner was run on the same files, so this is not a ranking.",
         "metricsTable": [
           {
-            "metric": "Typical project (npm manifest + lock + hook)",
-            "value": "~13 ms",
-            "notes": "Single offline pass"
+            "metric": "npm, hijacked (313)",
+            "value": "95% at P0/P1",
+            "notes": "99% with any finding; 56% when each payload is counted once"
+          },
+          {
+            "metric": "npm, malicious from the start (237)",
+            "value": "85% at P0/P1",
+            "notes": "91% with any finding"
+          },
+          {
+            "metric": "PyPI, malicious from the start (370)",
+            "value": "84% at P0/P1",
+            "notes": "91% with any finding"
+          },
+          {
+            "metric": "Popular clean packages (737)",
+            "value": "7 alarms",
+            "notes": "0.9% rated P0 or P1"
           },
           {
             "metric": "5,000-package lockfile",
-            "value": "~1.0 s",
-            "notes": "Scales linearly, CPU-bound"
-          },
-          {
-            "metric": "Bundled popularity corpus",
-            "value": "782 names",
-            "notes": "Across npm/PyPI/Go/Cargo; versioned and replaceable"
-          },
-          {
-            "metric": "Real-world false positives (153 deps)",
-            "value": "0",
-            "notes": "Flask, Express, ripgrep, kubectl all scored 100/100"
+            "value": "~0.6 s",
+            "notes": "CPU-bound, no network"
           }
         ],
         "figures": [
@@ -1553,7 +1655,7 @@
         },
         {
           "approach": "Stowaway",
-          "strength": "Fully offline, deterministic, 4-ecosystem, calibrated to 0 FP on real projects, combination-escalation risk model",
+          "strength": "Fully offline, deterministic, 4-ecosystem, measured on real malware, combination-escalation risk model",
           "weakness": "By design excludes network-only registry signals; determined obfuscation can evade static patterns"
         }
       ],
@@ -1580,7 +1682,8 @@
         "Offline by design: registry-metadata signals (maintainer changes, publish timestamps, download counts) are out of scope — GuardDog/Packj cover that layer.",
         "Static by design: determined obfuscation can evade static patterns; Stowaway raises the cost of common shapes, it cannot see through everything.",
         "Heuristics produce false positives; every finding carries a confidence and low-confidence rows say 'verify', not 'block'.",
-        "Partial parsers (pnpm-lock.yaml is limited under the stdlib-only policy; .gitignore handling is a conservative subset), both surfaced as scan warnings. Not an SCA/CVE matcher, sandbox, or license scanner."
+        "It reads code that runs at install, at Python start-up or on first import, not every file of a package. RubyGems, Maven and NuGet are detected but not covered.",
+        "Not an SCA/CVE matcher, sandbox or license scanner: use it next to npm audit, pip-audit or OSV-Scanner."
       ],
       "roadmap": [
         "Research manuscript in preparation: “Stowaway: Offline, Deterministic Static Detection of Software Supply-Chain Attacks Without Registry Metadata.”",
@@ -1604,20 +1707,21 @@
       "systemArchitectureDiagram": {
         "src": "/projects/stowaway/architecture.svg",
         "alt": "Stowaway scan pipeline",
-        "caption": "A single offline pass: walk the tree, hand each ecosystem's manifests/lockfiles/install-hooks to its parser, run all five rule families over the ScanContext, fold findings into per-package priorities, and emit JSON/HTML/SARIF."
+        "caption": "A single offline pass: walk the tree, hand each ecosystem's manifests/lockfiles/install-hooks to its parser, run all nine rule families over the ScanContext, fold findings into per-package priorities, and emit JSON/HTML/SARIF."
       },
       "datasetInfo": {
-        "description": "A supply-chain scanner's fatal failure is crying wolf — one false CRITICAL on a popular package and the team disables it — so Stowaway's headline calibration metric is how quiet it stays on legitimate code. Four well-known OSS projects, one per ecosystem, were scanned with their real unmodified upstream manifests, default rules, no configuration.",
+        "description": "Version 0.2 is measured on real malware rather than imitations. Package names from Datadog's public malicious-software dataset were split in two by hash: one half to improve the rules, the other only to score them.",
         "highlights": [
-          "153 real dependencies across all four ecosystems produced 0 false positives; every project scored 100/100",
-          "For context, the research literature reports naive typosquat detectors reaching ~75% false-positive rates (TypoSmart, arXiv:2502.20528)",
-          "True-positive detection is measured separately by an inert-fixture suite asserting exact rule firings on benign mimics of each attack class",
-          "Bundled popularity corpus: 782 known package names across npm/PyPI/Go/Cargo, versioned and replaceable"
+          "1,200 held-out malicious packages, scored with the known-malware list switched off",
+          "737 popular clean packages, also held out: 7 rated P0 or P1",
+          "6,687 newly published npm and PyPI packages: one P0, confirmed as malware",
+          "30 well-known repositories: no P0",
+          "The repository itself contains no malware; every fixture is a harmless imitation, enforced by a test"
         ]
       },
       "comparisonTable": {
-        "label": "Real-world false-positive calibration — 153 dependencies, 0 findings",
-        "caption": "Four legitimate OSS projects (one per ecosystem) scanned with their real, unmodified upstream manifests and default rules. Zero false positives across all four is the number that keeps a scanner switched on.",
+        "label": "Early calibration (v0.1): 153 dependencies, 0 findings",
+        "caption": "Four legitimate projects, one per ecosystem, scanned with version 0.1 and default rules. The larger version 0.2 test on 737 clean packages found 7 false alarms, which is the number to rely on.",
         "columns": [
           "Project",
           "Ecosystem",
@@ -1670,20 +1774,20 @@
       },
       "engineeringRigor": [
         {
-          "value": "136",
+          "value": "550+",
           "label": "tests"
+        },
+        {
+          "value": "96%",
+          "label": "coverage"
         },
         {
           "value": "0",
           "label": "runtime deps"
         },
         {
-          "value": "4",
-          "label": "ecosystems"
-        },
-        {
-          "value": "0/153",
-          "label": "false positives"
+          "value": "0.9%",
+          "label": "false alarms"
         },
         {
           "value": "offline",

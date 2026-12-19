@@ -18,7 +18,7 @@ Five open-source scanners, each with a detailed project page, real evaluation da
 | Scanner | Domain | Signature capability |
 |---|---|---|
 | **Bastion** | Kubernetes RBAC | Builds a privilege graph and runs deterministic BFS to `cluster-admin` — finds real escalation *paths*, not per-resource lint |
-| **Bulwark** | AI/ML supply chain | Scans models & pipelines (pickle opcode analysis, AI-BOM) for unsafe deserialization and provenance gaps |
+| **[Hornwork](https://github.com/mk12002/Hornwork)** (formerly Bulwark) | AI agent supply chain | Scans models, MCP servers, skills and agent configs without executing them, and builds an AI-BOM (`pip install hornwork`) |
 | **Stowaway** | Dependencies | Typosquat (Levenshtein), dependency-confusion, and homoglyph detection across `package.json` / `requirements.txt` |
 | **Lattice** | Cryptography | Post-quantum readiness and crypto-misuse analysis across many languages |
 | **Portcullis** | CI/CD | Pipeline & workflow hardening checks |
@@ -34,7 +34,7 @@ Plus **IR-SIEM** — a schema-grounded NL→KQL intermediate representation for 
 - **`/ctf` — a hidden 7-level CTF** (Base64, header inspection, XOR, JWT `alg:none` forge, …).
 
 ### 📚 Everything else recruiters check
-- **Home** — terminal hero, a scannable proof band (5 scanners · 1,350+ tests · 47 real escalation paths · 13 posts · 5 papers), an animated software-supply-chain map linking to each scanner, and a mixed "Latest Updates" feed (posts + releases + papers), one-click **Download CV**.
+- **Home** — terminal hero, a scannable proof band (5 scanners · 3,600+ tests · 72 real escalation paths · 13 posts · 5 papers), an animated software-supply-chain map linking to each scanner, and a mixed "Latest Updates" feed (posts + releases + papers), one-click **Download CV**.
 - **Projects / Experience / Publications / Certificates** — full detail pages; publications include **HINT-Net** (*Scientific Reports*, Nature Portfolio — accepted).
 - **Blog** — 13 technical posts (AI-BOM, excessive agency, pickle RCE, OWASP LLM Top 10, agentic browsers, …) with local cover images and cross-links to the relevant scanner.
 - **Contact** — serverless (Web3Forms) with a graceful `mailto` fallback; no backend required.

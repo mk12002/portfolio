@@ -1,10 +1,14 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt } from 'react-icons/fa'
+import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight } from 'react-icons/fa'
+import { SiPypi } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import TableBlock from '../components/TableBlock'
 import SEO from '../components/SEO'
 import { useProjects } from '../hooks/useApi'
+
+// Icons for the extra per-project links (docs, package, DOI…) in projects.json.
+const LINK_ICONS = { docs: FaBookOpen, pypi: SiPypi, proof: FaShieldAlt, release: FaTag, doi: FaQuoteRight }
 
 export default function ProjectDetail() {
   const { slug } = useParams()
@@ -133,7 +137,24 @@ export default function ProjectDetail() {
                   <FaExternalLinkAlt /> Live Demo
                 </motion.a>
               )}
+              {(project.links || []).map((link) => {
+                const Icon = LINK_ICONS[link.type] || FaExternalLinkAlt
+                return (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg transition-all"
+                  >
+                    <Icon /> {link.label}
+                  </a>
+                )
+              })}
             </div>
+            {project.installCommand && (
+              <pre className="mt-4 inline-block max-w-full overflow-x-auto px-4 py-2 bg-[#0d1117] text-emerald-300 border border-white/10 rounded-lg font-mono text-sm">$ {project.installCommand}</pre>
+            )}
 
             {Array.isArray(project.toolLinks) && project.toolLinks.length > 0 && (
               <div className="mt-6 p-4 bg-white/5 border border-white/10 rounded-xl">

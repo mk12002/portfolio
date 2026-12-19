@@ -211,7 +211,7 @@ export default function Demos() {
           </div>
 
           <div className="mt-10 text-center text-sm text-gray-500">
-            These are simplified previews. The full scanners (SARIF output, CI gates, 590+/136 tests) live on{' '}
+            These are simplified previews. The full scanners (SARIF output, CI gates, 1,000+/550+ tests) live on{' '}
             <a href="https://github.com/mk12002" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline inline-flex items-center gap-1"><FaGithub /> GitHub</a>{' '}·{' '}
             <Link to="/projects" className="text-accent hover:underline">all projects →</Link>
           </div>

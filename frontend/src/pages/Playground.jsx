@@ -611,7 +611,7 @@ function inspectPickle(b64) {
   else if (dangerousGlobal || (hits.size && (reduce || stackGlobal))) notes.push(['critical', `References dangerous callables (${[...hits].join(', ')}) — pickle code-execution surface.`])
   else if (reduce || stackGlobal) notes.push(['warn', 'Invokes a callable (REDUCE / STACK_GLOBAL) — inspect what it constructs; never unpickle untrusted data.'])
   else notes.push(['ok', 'No dangerous imports or REDUCE found in this stream — but any pickle can still be unsafe.'])
-  notes.push(['info', 'Static opcode scan only — the pickle is never executed. This is exactly how Airlock (Bulwark) vets models.'])
+  notes.push(['info', 'Static opcode scan only — the pickle is never executed. This is exactly how Bartizan (part of Hornwork) vets models.'])
   return { findings, notes }
 }
 function PickleInspector() {
@@ -701,7 +701,7 @@ function AiBomInspector() {
     { type: 'library', name: 'requests' },
   ] }, null, 2)
   return (
-    <ToolShell icon={FaCubes} title="AI-BOM Inspector" blurb="Paste a CycloneDX AI Bill of Materials to inventory its components and flag governance gaps — unpinned versions, missing integrity hashes, absent licenses (the checks Manifest runs).">
+    <ToolShell icon={FaCubes} title="AI-BOM Inspector" blurb="Paste a CycloneDX AI Bill of Materials to inventory its components and flag governance gaps — unpinned versions, missing integrity hashes, absent licenses (the checks Muniment, part of Hornwork, runs).">
       <textarea value={raw} onChange={(e) => setRaw(e.target.value)} rows={5} placeholder="Paste a CycloneDX BOM (JSON)…" className={inputCls + ' text-xs'} />
       <button onClick={() => setRaw(sample)} className="text-xs text-accent hover:underline mt-2">Load a sample AI-BOM</button>
       {r?.error && <p className="text-sm text-red-400 mt-3 font-mono">✗ {r.error}</p>}

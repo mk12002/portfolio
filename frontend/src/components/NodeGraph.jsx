@@ -5,7 +5,7 @@ import { FaBug, FaRobot, FaLock, FaNetworkWired, FaProjectDiagram } from 'react-
 // The software supply chain, source → runtime, and the scanner that guards each layer.
 const layers = [
   { slug: 'stowaway', name: 'Stowaway', layer: 'Dependencies', sub: 'npm · PyPI · Go · Cargo', icon: FaBug, color: '#34d399' },
-  { slug: 'bulwark', name: 'Bulwark', layer: 'AI Components', sub: 'models · MCP · agents', icon: FaRobot, color: '#a855f7' },
+  { slug: 'bulwark', name: 'Hornwork', layer: 'AI Components', sub: 'models · MCP · agents', icon: FaRobot, color: '#a855f7' },
   { slug: 'lattice', name: 'Lattice', layer: 'Cryptography', sub: 'post-quantum CBOM', icon: FaLock, color: '#60a5fa' },
   { slug: 'portcullis', name: 'Portcullis', layer: 'CI/CD Pipelines', sub: 'GitHub · GitLab · Jenkins', icon: FaNetworkWired, color: '#fbbf24' },
   { slug: 'bastion', name: 'Bastion', layer: 'Kubernetes RBAC', sub: 'paths → cluster-admin', icon: FaProjectDiagram, color: '#f472b6' },

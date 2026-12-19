@@ -20,10 +20,10 @@ function Code({ children }) {
 // Grounded in the calibration run: same rendered argo-cd manifests, two tools.
 function Comparison() {
   const rows = [
-    { tool: 'Bastion', label: '19 escalation paths to cluster-admin', value: 19, tone: 'bg-red-500', sub: 'deterministic BFS over RBAC subjects, roles & bindings' },
+    { tool: 'Bastion', label: '36 escalation paths', value: 36, tone: 'bg-red-500', sub: 'deterministic BFS over RBAC subjects, roles & bindings' },
     { tool: 'kube-score', label: '0 RBAC / escalation findings', value: 0, tone: 'bg-gray-500', sub: '107 pod-hygiene findings — none model RBAC relationships' },
   ]
-  const max = 19
+  const max = 36
   return (
     <div className="p-5 rounded-xl bg-white/5 border border-white/10 my-5">
       <div className="text-xs uppercase tracking-wider text-gray-400 mb-4">Same rendered <span className="font-mono">argo/argo-cd</span> manifests · escalation paths surfaced</div>
@@ -47,7 +47,7 @@ function Comparison() {
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-gray-600 mt-4">Both tools are correct at what they measure — they measure different things. The point isn't 19 &gt; 107; it's that escalation to <span className="font-mono">cluster-admin</span> is invisible to per-resource hygiene checks by construction.</p>
+      <p className="text-[11px] text-gray-600 mt-4">Both tools are correct at what they measure — they measure different things. The point isn't 36 vs 107; it's that escalation to <span className="font-mono">cluster-admin</span> is invisible to per-resource hygiene checks by construction.</p>
     </div>
   )
 }
@@ -85,7 +85,7 @@ export default function CaseStudy() {
               <p className="text-gray-300 text-[15px] leading-relaxed">
                 Rendering the public <span className="font-mono">argo/argo-cd</span> chart and scanning it with{' '}
                 <Link to="/projects/bastion" className="text-vision hover:underline">Bastion</Link> surfaced{' '}
-                <strong className="text-white">19 escalation paths</strong> to <span className="font-mono">cluster-admin</span> — the headline being the{' '}
+                <strong className="text-white">36 escalation paths</strong> (12 distinct start-and-target pairs) — the headline being the{' '}
                 <span className="font-mono">argocd-application-controller</span> ServiceAccount, which is bound to a ClusterRole granting{' '}
                 <span className="font-mono">verbs:[*]</span> on <span className="font-mono">resources:[*]</span>. It doesn't <em>reach</em> cluster-admin; it <em>is</em> cluster-admin.
                 On the same rendered manifests, <span className="font-mono">kube-score</span> produced <strong className="text-white">107 findings and 0</strong> about RBAC or escalation.
