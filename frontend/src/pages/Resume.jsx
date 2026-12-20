@@ -36,9 +36,9 @@ export default function Resume() {
   return (
     <>
       <SEO 
-        title="Resume | Mohit Kumar - Cybersecurity & AI Engineer CV & Skills"
-        description="Mohit Kumar's professional resume: Cybersecurity & AI Engineer specializing in AI for Security, VAPT, SOC Operations. Skilled in Burp Suite, Nmap, Splunk, PyTorch, Transformers. Download CV PDF."
-        keywords="Cybersecurity Engineer Resume, AI Security CV, VAPT, SOC Analyst, Burp Suite, Nmap, Splunk, PyTorch Developer, ML Security Engineer"
+        title="Resume | Mohit Kumar - Security Engineer CV & Skills"
+        description="Mohit Kumar's professional resume: Security Engineer focused on security automation and AI for Security. Skilled in Burp Suite, Nmap, Splunk, PyTorch, Transformers. Download CV PDF."
+        keywords="Cybersecurity Engineer Resume, AI Security CV, Security Automation, VAPT, SOC Analyst, Burp Suite, Nmap, Splunk, PyTorch Developer, ML Security Engineer"
         pathname="/resume"
       />
       <div className="min-h-screen pt-24 pb-20">

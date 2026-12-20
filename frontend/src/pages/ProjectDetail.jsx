@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight } from 'react-icons/fa'
+import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight, FaDocker, FaArchive, FaFileAlt, FaBullseye } from 'react-icons/fa'
 import { SiPypi } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import DeepDive from '../components/DeepDive'
@@ -9,7 +9,7 @@ import SEO from '../components/SEO'
 import { useProjects } from '../hooks/useApi'
 
 // Icons for the extra per-project links (docs, package, DOI…) in projects.json.
-const LINK_ICONS = { docs: FaBookOpen, pypi: SiPypi, proof: FaShieldAlt, release: FaTag, doi: FaQuoteRight }
+const LINK_ICONS = { docs: FaBookOpen, pypi: SiPypi, proof: FaShieldAlt, release: FaTag, doi: FaQuoteRight, cite: FaQuoteRight, docker: FaDocker, archive: FaArchive, report: FaFileAlt, accuracy: FaBullseye }
 
 export default function ProjectDetail() {
   const { slug } = useParams()
@@ -146,7 +146,7 @@ export default function ProjectDetail() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg transition-all"
+                    className="inline-flex items-center gap-2 px-3 py-2 text-sm bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg transition-all"
                   >
                     <Icon /> {link.label}
                   </a>

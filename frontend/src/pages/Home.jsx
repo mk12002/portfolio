@@ -17,6 +17,7 @@ const NodeGraph = lazy(() => import('../components/NodeGraph'))
 
 // Expertise area details for richer cards
 const expertiseDetails = {
+  'Security Automation': { description: 'Taking manual work out of detection, triage & response', icon: FaRobot },
   'AI for Security': { description: 'Leveraging ML for threat detection, anomaly detection & automated defense', icon: FaShieldAlt },
   'Security for AI': { description: 'Protecting ML models from adversarial attacks & ensuring robust deployments', icon: FaLock },
   'Cybersecurity': { description: 'VAPT, SOC operations, network defense & incident response', icon: FaLock },
@@ -40,8 +41,8 @@ const metricOf = (slug, segments) => {
 const featuredProjects = [
   {
     slug: 'bastion',
-    title: 'Bastion: Kubernetes RBAC Attack-Path Analyzer',
-    description: 'Reads your Kubernetes manifests and tells you who can become cluster-admin, and how — modeling privilege escalation as a graph, not a checklist',
+    title: 'Permtrail: Kubernetes RBAC Attack-Path Analyzer',
+    description: 'Reads your Kubernetes manifests and tells you who can become cluster-admin, and how — modeling privilege escalation as a graph, not a checklist. On PyPI as permtrail',
     tags: ['Kubernetes', 'RBAC', 'Privilege Escalation', 'Attack Paths'],
     color: 'audio',
     icon: FaProjectDiagram,
@@ -56,7 +57,7 @@ const featuredProjects = [
   },
   {
     slug: 'lattice',
-    title: 'Lattice: Post-Quantum Readiness Scanner',
+    title: 'pqsift: Post-Quantum Readiness Scanner',
     description: 'Builds a Cryptographic Bill of Materials, grades every asset for quantum + classical weakness, and emits a NIST post-quantum migration roadmap',
     tags: ['Post-Quantum', 'CBOM', 'HNDL', 'NIST FIPS 203'],
     color: 'reasoning',
@@ -64,7 +65,7 @@ const featuredProjects = [
   },
   {
     slug: 'portcullis',
-    title: 'Portcullis: CI/CD Pipeline Scanner',
+    title: 'Pipeward: CI/CD Pipeline Scanner',
     description: 'Static analyzer for GitHub Actions, GitLab CI, and Jenkins that ranks findings by whether attacker-controlled input can actually reach them',
     tags: ['GitHub Actions', 'pwn-request', 'Taint Analysis', 'SARIF'],
     color: 'audio',
@@ -72,7 +73,7 @@ const featuredProjects = [
   },
   {
     slug: 'stowaway',
-    title: 'Stowaway: Supply-Chain Integrity Scanner',
+    title: 'Stowscan: Supply-Chain Integrity Scanner',
     description: 'Catches the no-CVE attacks — typosquatting, dependency confusion, install-hook malware — across npm, PyPI, Go, and Cargo, fully offline',
     tags: ['Typosquatting', 'Dependency Confusion', 'Install Malware', 'Offline'],
     color: 'vision',
@@ -134,7 +135,7 @@ function ProfilePicture({ profilePicture }) {
         {profilePicture ? (
           <img loading="lazy" decoding="async"
             src={profilePicture}
-            alt="Mohit Kumar — Cybersecurity & AI Engineer"
+            alt="Mohit Kumar — Security Engineer"
             className="w-full h-full object-cover"
           />
         ) : (
@@ -228,7 +229,7 @@ function AboutMe({ profile }) {
           </div>
 
           <p className="text-gray-300 text-base leading-relaxed">
-            {profile?.longIntro || "I'm a Security Engineer at ITC Infotech, working across AI for Security and Security for AI — building an open-source security tooling suite, hardening ML & agent supply chains, and running SOC/VAPT and GRC (J-SOX, MICS) work, while researching adversarial robustness to secure AI from attack."}
+            {profile?.longIntro || "I'm a Security Engineer at ITC Infotech, mainly working on security automation and AI for Security. I also maintain five open-source scanners that secure AI agents and the software supply chain."}
           </p>
 
           <div className="p-5 bg-white/5 rounded-xl border border-white/10">
@@ -406,11 +407,11 @@ function FeaturedProjects() {
 }
 
 const suiteTools = [
-  { slug: 'bastion', name: 'Bastion', icon: FaProjectDiagram, blurb: 'Kubernetes RBAC & pod-security attack paths — who can reach cluster-admin', metric: metricOf('bastion', 2) },
+  { slug: 'bastion', name: 'Permtrail', icon: FaProjectDiagram, blurb: 'Kubernetes RBAC & pod-security attack paths — who can reach cluster-admin', metric: metricOf('bastion', 2) },
   { slug: 'bulwark', name: 'Hornwork', icon: FaRobot, blurb: 'Agentic-AI supply chain — models, MCP servers, skills, agent configs', metric: metricOf('bulwark', 2) },
-  { slug: 'lattice', name: 'Lattice', icon: FaLock, blurb: 'Post-quantum crypto readiness — a Cryptographic Bill of Materials', metric: metricOf('lattice', 2) },
-  { slug: 'portcullis', name: 'Portcullis', icon: FaNetworkWired, blurb: 'CI/CD attack paths — GitHub, GitLab, Jenkins, Azure, Forgejo', metric: metricOf('portcullis', 2) },
-  { slug: 'stowaway', name: 'Stowaway', icon: FaBug, blurb: 'Supply-chain integrity — typosquat, confusion, install-malware', metric: metricOf('stowaway', 2) },
+  { slug: 'lattice', name: 'pqsift', icon: FaLock, blurb: 'Post-quantum crypto readiness — a Cryptographic Bill of Materials', metric: metricOf('lattice', 2) },
+  { slug: 'portcullis', name: 'Pipeward', icon: FaNetworkWired, blurb: 'CI/CD attack paths — GitHub, GitLab, Jenkins, Azure, Forgejo', metric: metricOf('portcullis', 2) },
+  { slug: 'stowaway', name: 'Stowscan', icon: FaBug, blurb: 'Supply-chain integrity — typosquat, confusion, install-malware', metric: metricOf('stowaway', 2) },
 ]
 
 const suitePrinciples = ['Offline', 'Deterministic', 'SARIF 2.1.0', '--fail-on CI gate', 'Defensive-only', 'Standards-based']
@@ -487,7 +488,7 @@ const skillGroups = [
   {
     title: 'Cybersecurity',
     icon: FaShieldAlt,
-    skills: ['VAPT', 'Burp Suite', 'Nmap', 'sqlmap', 'Nessus', 'Splunk', 'Microsoft Sentinel', 'Defender EDR/XDR', 'OWASP Top 10', 'Incident Response'],
+    skills: ['Security Automation', 'Detection Engineering', 'VAPT', 'Burp Suite', 'Nmap', 'sqlmap', 'Nessus', 'Splunk', 'Microsoft Sentinel', 'Defender EDR/XDR', 'OWASP Top 10', 'Incident Response'],
   },
   {
     title: 'AI / Machine Learning',
@@ -566,9 +567,9 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Mohit Kumar | Security Engineer — AI for Security & Security for AI"
-        description="Security Engineer at the AI × Security intersection — creator of five open-source defensive scanners (Hornwork, Bastion, Lattice, Portcullis, Stowaway), plus VAPT, SOC detection engineering, and published ML research."
-        keywords="Security Engineer, Cybersecurity Engineer, AI for Security, Security for AI, AI Supply Chain Security, VAPT, SOC, Detection Engineering, Adversarial ML, Hornwork, Bastion, Lattice, Portcullis, Stowaway, Mohit Kumar"
+        title="Mohit Kumar | Security Engineer — Security Automation & AI for Security"
+        description="Security Engineer focused on security automation and AI for Security — creator of five open-source defensive scanners (Hornwork, Permtrail, pqsift, Pipeward, Stowscan), with detection engineering and published ML research."
+        keywords="Security Engineer, Cybersecurity Engineer, Security Automation, AI for Security, Security for AI, AI Supply Chain Security, VAPT, SOC, Detection Engineering, Adversarial ML, Hornwork, Permtrail, pqsift, Pipeward, Stowscan, Mohit Kumar"
         pathname="/"
       />
       <div className="min-h-screen pt-20 relative overflow-hidden">
@@ -602,7 +603,7 @@ export default function Home() {
               >
                 <span className="px-4 py-1.5 rounded-full bg-accent/10 text-accent border border-accent/20 text-sm font-medium inline-flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                  Cybersecurity &amp; AI Engineer
+                  Security Automation &amp; AI for Security
                 </span>
               </motion.div>
 
@@ -617,7 +618,7 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
               >
-                {profile?.shortIntro || 'Security Engineer at ITC Infotech working across AI for Security and Security for AI — building an open-source defensive tooling suite, running VAPT and SOC detection engineering, and supporting GRC (J-SOX, MICS) audits.'}
+                {profile?.shortIntro || 'Security Engineer at ITC Infotech, focused on security automation and AI for Security. In the open, I build scanners that secure AI agents and the software supply chain.'}
               </motion.p>
 
               <motion.p

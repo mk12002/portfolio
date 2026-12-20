@@ -529,7 +529,7 @@ function HomoglyphChecker() {
     return { findings: f }
   }, [dom])
   return (
-    <ToolShell icon={FaGlobe} title="Look-alike Domain Checker" toolkit="24:phishing-detector" blurb="Spot homoglyph, punycode, and typosquat domains — the same heuristics behind my phishing detector and the Stowaway supply-chain scanner.">
+    <ToolShell icon={FaGlobe} title="Look-alike Domain Checker" toolkit="24:phishing-detector" blurb="Spot homoglyph, punycode, and typosquat domains — the same heuristics behind my phishing detector and the Stowscan supply-chain scanner.">
       <input value={dom} onChange={(e) => setDom(e.target.value)} placeholder="e.g. paypa1.com" className={inputCls} />
       <div className="flex flex-wrap gap-2 mt-2">
         {['paypa1.com', 'micros0ft.com', 'google.tk', 'gooogle.com'].map((s, i) => <button key={i} onClick={() => setDom(s)} className="text-xs text-accent hover:underline">Sample {i + 1}</button>)}

@@ -1,9 +1,9 @@
 {
   "name": "Mohit Kumar",
-  "title": "Security Engineer | AI for Security & Security for AI",
+  "title": "Security Engineer | Security Automation & AI for Security",
   "email": "mohit.kr1103@gmail.com",
   "location": "Bengaluru, India",
-  "summary": "Security Engineer (IS2) at ITC Infotech, working across AI for Security and Security for AI: building autonomous detection tooling, hardening ML and agent supply chains, and running SOC and VAPT operations alongside GRC control auditing (J-SOX, MICS). As a cybersecurity intern I designed and deployed a multi-agent AI email security system (7 parallel ML agents, 96–97% detection accuracy). I maintain an open-source defensive security suite (Hornwork, Bastion, Lattice, Portcullis, Stowaway). Research background with 3 publications (Scientific Reports, IEEE i-PACT, CINS 2026) and 2 papers under review, plus research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
+  "summary": "Security Engineer (IS2) at ITC Infotech, focused on security automation and AI for Security: building autonomous detection tooling and multi-agent systems that take manual work out of security operations, with supporting experience in SOC, VAPT and control audits. As a cybersecurity intern I designed and deployed a multi-agent AI email security system (7 parallel ML agents, 96–97% detection accuracy). I maintain five open-source security scanners, all on PyPI (Hornwork, Permtrail, pqsift, Pipeward, Stowscan). Research background with 3 publications (Scientific Reports, IEEE i-PACT, CINS 2026) and 2 papers under review, plus research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
   "education": [
     {
       "degree": "B.Tech in Electronics and Computer Engineering",
@@ -29,6 +29,8 @@
   ],
   "skills": {
     "cybersecurity": [
+      "Security Automation",
+      "AI for Security",
       "Burp Suite",
       "Nmap",
       "sqlmap",

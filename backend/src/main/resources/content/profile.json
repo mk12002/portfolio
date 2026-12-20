@@ -1,9 +1,10 @@
 {
   "name": "Mohit Kumar",
-  "tagline": "Cybersecurity & AI Engineer",
-  "shortIntro": "Security Engineer at ITC Infotech working across AI for Security and Security for AI — building an open-source defensive tooling suite, hardening ML & agent supply chains, and running SOC/VAPT and GRC (J-SOX/MICS) audits. Deep ML background in adversarial robustness, multi-agent systems, and detection engineering.",
-  "longIntro": "I’m a Security Engineer at ITC Infotech, blending deep AI/ML expertise with security operations. I work in two directions at once — AI for Security (autonomous detection tooling and SOC-grade anomaly detection) and Security for AI (protecting models, agents, and software supply chains from attack) — alongside GRC control auditing (J-SOX, MICS). During my internship I built a production multi-agentic email threat-neutralization system; today I maintain an open-source security tooling suite spanning the modern software supply chain, and run VAPT and detection engineering (Microsoft Sentinel, Splunk). Before pivoting to security I built production ML systems — Legal AI (HybEx-Law, 98.5% F1), multi-agent research platforms, and computer vision (98.99% mAP). I believe the future of security is AI-native — and the future of AI must be secure.",
+  "tagline": "Security Automation & AI for Security",
+  "shortIntro": "Security Engineer at ITC Infotech, focused on security automation and AI for Security. In the open, I build scanners that secure AI agents and the software supply chain. Deep ML background in adversarial robustness, multi-agent systems, and detection engineering.",
+  "longIntro": "I’m a Security Engineer at ITC Infotech, where I mainly work on security automation and AI for Security: building systems that detect, explain and respond to threats with less manual effort. It started with my internship there, when I built a multi-agent email security system that cut triage from about 30 minutes to a few seconds. The other half of my work is Security for AI. I maintain five open-source scanners, all on PyPI, that check AI agents, dependencies, pipelines, Kubernetes permissions and cryptography before an attacker does. I also bring hands-on VAPT, detection engineering (Microsoft Sentinel, Splunk) and control-audit experience. Before security I built ML systems: Legal AI (HybEx-Law, 98.5% F1), multi-agent research platforms, and computer vision (98.99% mAP). I believe the future of security is AI-native — and the future of AI must be secure.",
   "interests": [
+    "Security Automation",
     "AI for Security",
     "Security for AI",
     "Cybersecurity",

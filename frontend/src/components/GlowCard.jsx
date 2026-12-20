@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 
-export default function GlowCard({ children, className = '', glowColor = 'vision', delay = 0 }) {
+export default function GlowCard({ children, className = '', contentClassName = '', glowColor = 'vision', delay = 0 }) {
   const glowColors = {
     vision: 'from-vision/20 to-vision/5',
     audio: 'from-audio/20 to-audio/5',
@@ -32,7 +32,7 @@ export default function GlowCard({ children, className = '', glowColor = 'vision
       `}
     >
       <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/5 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
-      <div className="relative z-10">{children}</div>
+      <div className={`relative z-10 ${contentClassName}`}>{children}</div>
     </motion.div>
   )
 }

@@ -38,7 +38,7 @@ const ROLE_TRACKS = [
     title: 'Product & Platform Security',
     blurb: 'Supply-chain, cloud, and CI/CD hardening for a product team — shift-left, with tooling to back it.',
     titles: ['Product Security Engineer', 'Application Security Engineer', 'DevSecOps Engineer'],
-    proof: { label: 'Portcullis — CI/CD pipeline scanner', to: '/projects/portcullis' },
+    proof: { label: 'Pipeward — CI/CD pipeline scanner', to: '/projects/portcullis' },
   },
   {
     icon: FaSearch,
@@ -69,13 +69,13 @@ const EVIDENCE = [
   },
   {
     claim: 'My tools find real issues in real software',
-    detail: "Bastion surfaced 19 escalation paths to cluster-admin in the public argo-cd Helm chart — including a controller bound to a wildcard ClusterRole — where a pod-hygiene linter reported 0 RBAC findings.",
+    detail: "Permtrail surfaced 36 escalation paths in the public argo-cd Helm chart — including a controller bound to a wildcard ClusterRole — where a pod-hygiene linter reported 0 RBAC findings.",
     to: '/case-study',
     cta: 'Read the finding',
   },
   {
     claim: 'I do the security work, not just the tooling',
-    detail: 'Security Engineer at ITC Infotech: VAPT engagements, Sentinel/Splunk detection engineering, and J-SOX/MICS control audits — converted from intern to full-time on the strength of a 7-agent email threat-neutralization system.',
+    detail: 'Security Engineer at ITC Infotech, mainly on security automation and AI for Security, with Sentinel/Splunk detection engineering and VAPT — converted from intern to full-time on the strength of a 7-agent email threat-neutralization system.',
     to: '/experiences',
     cta: 'See experience',
   },
@@ -135,7 +135,7 @@ export default function Hire() {
             <p className="text-gray-300 text-lg max-w-3xl leading-relaxed">
               I'm a Security Engineer who builds the tools I'd want on my own team — five open-source
               scanners across the software and AI supply chain — and does the hands-on work behind
-              them: VAPT, SIEM detection engineering, and control audits. If that's the shape of the
+              them: security automation, SIEM detection engineering, and VAPT. If that's the shape of the
               problem you're hiring for, everything you need to evaluate me is one click from here.
             </p>
           </motion.div>

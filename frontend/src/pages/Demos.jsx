@@ -22,7 +22,7 @@ function Finding({ sev, children }) {
 }
 const inputCls = 'w-full bg-[#0d1117] border border-white/10 rounded-lg px-3 py-2.5 font-mono text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-accent/50'
 
-/* ----------------------------- Bastion: RBAC → escalation path ----------- */
+/* ----------------------------- Permtrail: RBAC → escalation path ----------- */
 function analyzeRBAC(text) {
   if (!text.trim()) return null
   const t = text
@@ -50,8 +50,8 @@ function analyzeRBAC(text) {
   if (edges.includes('admin') || edges.includes('wildcard')) path = ['a subject', 'is bound to a cluster-admin-equivalent role', 'cluster-admin']
   else if (edges.includes('sa') && edges.includes('grant')) path = ['a subject', 'creates a pod as a privileged ServiceAccount', 'that SA can create bindings', 'cluster-admin']
   else if (edges.includes('sa') && edges.includes('secrets')) path = ['a subject', 'runs a pod as an SA that can read Secrets', 'every credential in the namespace']
-  if (!findings.length) findings.push(['ok', 'No escalation edges detected in this manifest. A clean scan is evidence, not proof — Bastion also follows RBAC defined elsewhere.'])
-  findings.push(['info', 'Simplified in-browser preview. The real Bastion builds a full privilege graph and runs deterministic BFS to cluster-admin, node, and secrets — with file:line evidence for every edge.'])
+  if (!findings.length) findings.push(['ok', 'No escalation edges detected in this manifest. A clean scan is evidence, not proof — Permtrail also follows RBAC defined elsewhere.'])
+  findings.push(['info', 'Simplified in-browser preview. The real Permtrail builds a full privilege graph and runs deterministic BFS to cluster-admin, node, and secrets — with file:line evidence for every edge.'])
   return { findings, path }
 }
 const RBAC_SAMPLE = `# app/ci-runner can create pods
@@ -76,7 +76,7 @@ rules:
     resources: ["clusterrolebindings"]
     verbs: ["create", "bind"]`
 
-function BastionDemo() {
+function PermtrailDemo() {
   const [text, setText] = useState('')
   const r = useMemo(() => analyzeRBAC(text), [text])
   return (
@@ -84,8 +84,9 @@ function BastionDemo() {
       <div className="flex items-center gap-3 mb-1.5">
         <div className="w-10 h-10 rounded-lg bg-audio/10 flex items-center justify-center"><FaProjectDiagram className="text-audio" /></div>
         <div>
-          <h2 className="text-lg font-semibold">Bastion — Kubernetes RBAC attack paths</h2>
+          <h2 className="text-lg font-semibold">Permtrail — Kubernetes RBAC attack paths</h2>
           <Link to="/projects/bastion" className="text-xs text-gray-500 hover:text-vision">about the project →</Link>
+          <a href="https://huggingface.co/spaces/mk12002/permtrail" target="_blank" rel="noopener noreferrer" className="ml-3 text-xs text-gray-500 hover:text-vision">run the full scanner in your browser ↗</a>
         </div>
       </div>
       <p className="text-gray-400 text-sm mb-4">Paste Kubernetes RBAC YAML — it finds the escalation edges and, if one exists, the path to <span className="font-mono">cluster-admin</span>. <Link to="/case-study" className="text-audio hover:underline">See a real finding on argo-cd →</Link></p>
@@ -113,7 +114,7 @@ function BastionDemo() {
   )
 }
 
-/* --------------------------- Stowaway: deps → typosquat / confusion ------- */
+/* --------------------------- Stowscan: deps → typosquat / confusion ------- */
 const POPULAR = ['react', 'react-dom', 'lodash', 'express', 'axios', 'chalk', 'commander', 'debug', 'moment', 'request', 'colors', 'async', 'webpack', 'underscore', 'jquery', 'vue', 'next', 'typescript', 'eslint', 'dotenv', 'uuid', 'node-fetch', 'mongoose', 'redux',
   'requests', 'numpy', 'pandas', 'flask', 'django', 'scipy', 'matplotlib', 'pillow', 'boto3', 'urllib3', 'click', 'pytest', 'tensorflow', 'torch', 'scikit-learn', 'beautifulsoup4', 'pyyaml', 'sqlalchemy', 'fastapi', 'cryptography', 'jinja2', 'certifi']
 function levenshtein(a, b) {
@@ -152,7 +153,7 @@ function analyzeDeps(text) {
     if (/^(0\.0\.0|9+\.9+\.9+)$/.test(version)) findings.push(['warn', `${name}: implausible version "${version}" — the classic dependency-confusion shape.`])
   }
   if (!findings.length) findings.push(['ok', `Scanned ${deps.length} dependencies — no typosquats, confusion, or homoglyphs detected.`])
-  findings.push(['info', 'Preview using a small bundled popularity corpus. The real Stowaway checks 782 names across npm/PyPI/Go/Cargo, plus install-hook malware and lockfile tampering — fully offline.'])
+  findings.push(['info', 'Preview using a small bundled popularity corpus. The real Stowscan compares against 28,029 popular names across npm/PyPI/Go/Cargo, plus install-hook malware and lockfile tampering — fully offline.'])
   return { findings, count: deps.length }
 }
 const DEP_SAMPLE = `{
@@ -165,7 +166,7 @@ const DEP_SAMPLE = `{
   }
 }`
 
-function StowawayDemo() {
+function StowscanDemo() {
   const [text, setText] = useState('')
   const r = useMemo(() => analyzeDeps(text), [text])
   return (
@@ -173,7 +174,7 @@ function StowawayDemo() {
       <div className="flex items-center gap-3 mb-1.5">
         <div className="w-10 h-10 rounded-lg bg-vision/10 flex items-center justify-center"><FaBug className="text-vision" /></div>
         <div>
-          <h2 className="text-lg font-semibold">Stowaway — supply-chain integrity</h2>
+          <h2 className="text-lg font-semibold">Stowscan — supply-chain integrity</h2>
           <Link to="/projects/stowaway" className="text-xs text-gray-500 hover:text-vision">about the project →</Link>
         </div>
       </div>
@@ -191,8 +192,8 @@ export default function Demos() {
     <>
       <SEO
         title="Try the Scanners | Mohit Kumar — Live Security Demos"
-        description="Run my open-source security scanners in your browser: Bastion finds Kubernetes RBAC escalation paths to cluster-admin, and Stowaway flags dependency typosquats and confusion. Client-side, no data leaves your browser."
-        keywords="Kubernetes RBAC demo, privilege escalation, typosquat detection, dependency confusion, Bastion, Stowaway, live security tool demo, Mohit Kumar"
+        description="Run my open-source security scanners in your browser: Permtrail finds Kubernetes RBAC escalation paths to cluster-admin, and Stowscan flags dependency typosquats and confusion. Client-side, no data leaves your browser."
+        keywords="Kubernetes RBAC demo, privilege escalation, typosquat detection, dependency confusion, Permtrail, Stowscan, live security tool demo, Mohit Kumar"
         pathname="/demos"
       />
       <div className="min-h-screen pt-24 pb-20">
@@ -206,8 +207,8 @@ export default function Demos() {
           </motion.div>
 
           <div className="space-y-8">
-            <BastionDemo />
-            <StowawayDemo />
+            <PermtrailDemo />
+            <StowscanDemo />
           </div>
 
           <div className="mt-10 text-center text-sm text-gray-500">

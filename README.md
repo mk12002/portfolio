@@ -2,7 +2,7 @@
 
 > **🌐 Live:** [mohitkumar-mu.vercel.app](https://mohitkumar-mu.vercel.app/)
 
-An interactive, security-themed portfolio built around a real body of work: an open-source **security tooling suite**, live in-browser scanner demos, a vuln-report case study, technical writing, and published research. Positioned around **AI for Security & Security for AI** — building intelligent security tooling, and hardening ML/agent supply chains.
+An interactive, security-themed portfolio built around a real body of work: an open-source **security tooling suite**, live in-browser scanner demos, a vuln-report case study, technical writing, and published research. Positioned around **security automation, AI for Security & Security for AI** — building intelligent security tooling, and hardening ML/agent supply chains.
 
 Built as a React + Vite SPA that is **fully prerendered per route** (so it serves real content and correct canonicals to crawlers and no-JS clients) and **hardened at the serving layer** (CSP, HSTS, and a CDN-free runtime). A Spring Boot backend is optional — the site runs entirely on bundled fallback content without it.
 
@@ -17,19 +17,19 @@ Five open-source scanners, each with a detailed project page, real evaluation da
 
 | Scanner | Domain | Signature capability |
 |---|---|---|
-| **Bastion** | Kubernetes RBAC | Builds a privilege graph and runs deterministic BFS to `cluster-admin` — finds real escalation *paths*, not per-resource lint |
+| **Permtrail** | Kubernetes RBAC | Builds a privilege graph and runs deterministic BFS to `cluster-admin` — finds real escalation *paths*, not per-resource lint |
 | **[Hornwork](https://github.com/mk12002/Hornwork)** (formerly Bulwark) | AI agent supply chain | Scans models, MCP servers, skills and agent configs without executing them, and builds an AI-BOM (`pip install hornwork`) |
-| **Stowaway** | Dependencies | Typosquat (Levenshtein), dependency-confusion, and homoglyph detection across `package.json` / `requirements.txt` |
-| **Lattice** | Cryptography | Post-quantum readiness and crypto-misuse analysis across many languages |
-| **Portcullis** | CI/CD | Pipeline & workflow hardening checks |
+| **Stowscan** | Dependencies | Typosquat (Levenshtein), dependency-confusion, and homoglyph detection across `package.json` / `requirements.txt` |
+| **pqsift** | Cryptography | Post-quantum readiness and crypto-misuse analysis across many languages |
+| **Pipeward** | CI/CD | Pipeline & workflow hardening checks |
 
 Plus **IR-SIEM** — a schema-grounded NL→KQL intermediate representation for SIEM rule generation.
 
 ### 🧪 Try it, don't just read it
 - **`/demos` — Live scanner demos.** Paste real input and watch it work, 100% client-side:
-  - *Bastion:* paste Kubernetes RBAC YAML → renders the escalation edges and the path to `cluster-admin`.
-  - *Stowaway:* paste a manifest → flags typosquats / dependency confusion / homoglyphs.
-- **`/case-study` — Flagship finding.** A vuln-report walkthrough: *"How Bastion found argo-cd's controller can reach cluster-admin"* — path, evidence, why a hygiene linter misses it, an honest "is it a bug?" read, and the fix.
+  - *Permtrail:* paste Kubernetes RBAC YAML → renders the escalation edges and the path to `cluster-admin`.
+  - *Stowscan:* paste a manifest → flags typosquats / dependency confusion / homoglyphs.
+- **`/case-study` — Flagship finding.** A vuln-report walkthrough: *"How Permtrail found argo-cd's controller can reach cluster-admin"* — path, evidence, why a hygiene linter misses it, an honest "is it a bug?" read, and the fix.
 - **`/playground` — 18 client-side security tools**, including an **AI Security** category (pickle inspector, prompt-injection tester, AI-BOM inspector).
 - **`/ctf` — a hidden 7-level CTF** (Base64, header inspection, XOR, JWT `alg:none` forge, …).
 

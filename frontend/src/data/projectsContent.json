@@ -2,7 +2,7 @@
   "projects": [
     {
       "slug": "bastion",
-      "title": "Bastion: Kubernetes RBAC & Attack-Path Analyzer",
+      "title": "Permtrail: Kubernetes RBAC & Attack-Path Analyzer",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity"
@@ -21,13 +21,13 @@
         "Graph Analysis",
         "Offline"
       ],
-      "description": "Bastion is an offline Kubernetes RBAC and pod-security attack-path analyzer. It reads a manifest directory, `helm template` output, or a `kubectl get -o yaml` export — never a kubeconfig, never an API server, no network at scan time — and answers the question nobody's linter can: which identity can reach cluster-admin, and through what chain? Escalation in Kubernetes is a graph problem, not a checklist, so Bastion builds the privilege graph and reports the connected path instead of a pile of disconnected warnings. Packaged as production-ready open-source software (src-layout, MkDocs docs site, CodeQL CI, citable via CITATION.cff), and every escalation finding now ships a least-privilege remediation suggestion — a narrowed-rule YAML snippet synthesised from the offending rule. Its edges are checked against Kubernetes' own authorizer: 25 of 25 checks agreed with `kubectl auth can-i` on a live cluster.",
-      "overview": "`create pods` in a namespace is not 'can start a pod' — it is 'can become any ServiceAccount in that namespace', because a pod spec names the account it runs as. Chain a few individually-defensible grants (CI runs test pods, on-call execs into pods, a controller provisions RBAC) and you have a route from a build token to the whole cluster that no per-resource linter will ever flag. Bastion finds those routes with a deterministic breadth-first search over the privilege graph, explains each hop in prose, cites a file and a line for every edge, tells you which rule to delete, and marks its own confidence when an escalation depends on an assumption it can't verify statically.",
+      "description": "Permtrail is an offline Kubernetes RBAC and pod-security attack-path analyzer. It reads a manifest directory, `helm template` output, or a `kubectl get -o yaml` export — never a kubeconfig, never an API server, no network at scan time — and answers the question nobody's linter can: which identity can reach cluster-admin, and through what chain? Escalation in Kubernetes is a graph problem, not a checklist, so Permtrail builds the privilege graph and reports the connected path instead of a pile of disconnected warnings. Published on PyPI as `permtrail` (v0.1.0), with a Docker image, a GitHub Action, a browser demo, a documentation site and a citable Zenodo DOI. The project was called Bastion until December 2026. Every escalation finding ships a least-privilege remediation suggestion — a narrowed-rule YAML snippet synthesised from the offending rule. Its edges are checked against Kubernetes' own authorizer: 25 of 25 checks agreed with `kubectl auth can-i` on a live cluster.",
+      "overview": "`create pods` in a namespace is not 'can start a pod' — it is 'can become any ServiceAccount in that namespace', because a pod spec names the account it runs as. Chain a few individually-defensible grants (CI runs test pods, on-call execs into pods, a controller provisions RBAC) and you have a route from a build token to the whole cluster that no per-resource linter will ever flag. Permtrail finds those routes with a deterministic breadth-first search over the privilege graph, explains each hop in prose, cites a file and a line for every edge, tells you which rule to delete, and marks its own confidence when an escalation depends on an assumption it can't verify statically.",
       "problem": "Kubernetes RBAC grants compose in ways nobody reviews for, and the highest-impact misconfigurations are invisible one resource at a time. A tool that examines a single Role can't see that the ServiceAccount a pod runs as is two hops from every Secret in the cluster. The result is that teams ship escalation paths — a CI token that can reach cluster-admin — while their linters report four hundred pod-hygiene findings and zero about RBAC.",
       "motivation": [
         "The escalation that matters is emergent: each grant is individually justifiable (the build pipeline needs test pods, on-call needs exec, the platform controller needs to provision RBAC), and only their composition is dangerous. That is precisely what a checklist can't catch and a graph can.",
-        "Measured directly on nine real public Helm charts, a popular manifest linter produced 408 findings and zero about RBAC or escalation, while Bastion found 72 escalation paths on the same input — including argo-cd's application controller and cert-manager's cainjector reaching cluster-admin.",
-        "It belongs upstream of admission control, at review time. Kyverno and Gatekeeper stop a deployment; Bastion is the report that helps a human review one before it ships — offline and deterministic enough to gate a merge on."
+        "Measured directly on nine real public Helm charts, a popular manifest linter produced 408 findings and zero about RBAC or escalation, while Permtrail found 72 escalation paths on the same input — including argo-cd's application controller and cert-manager's cainjector reaching cluster-admin.",
+        "It belongs upstream of admission control, at review time. Kyverno and Gatekeeper stop a deployment; Permtrail is the report that helps a human review one before it ships — offline and deterministic enough to gate a merge on."
       ],
       "keyMetrics": [
         {
@@ -66,7 +66,7 @@
           "Build the privilege graph from RBAC subjects, roles, bindings, and workload ServiceAccounts; derive escalation edges (E1–E16) such as 'create pods → become any SA in the namespace'.",
           "Run breadth-first search over simple paths to critical terminals (cluster-admin, node, secrets), shortest-first, bounded by --max-depth, per-terminal alternates, and a global expansion budget.",
           "Score with graph context: an isolated misconfiguration ranks below an identical one provably on a path, via a documented saturating formula printed in every report.",
-          "Emit JSON, a self-contained HTML report with inline SVG, and SARIF 2.1.0; gate merges with --fail-on, and gate pull requests with `bastion diff --fail-on-new-path` (fingerprint-based, so reformatting doesn't cry wolf)."
+          "Emit JSON, a self-contained HTML report with inline SVG, and SARIF 2.1.0; gate merges with --fail-on, and gate pull requests with `permtrail diff --fail-on-new-path` (fingerprint-based, so reformatting doesn't cry wolf)."
         ]
       },
       "architecture": [
@@ -91,7 +91,7 @@
       "architectureComponents": [
         {
           "name": "In-house privilege graph",
-          "description": "No third-party graph library guarantees stable iteration order across versions, and unstable path ordering breaks CI diffs and erodes trust. Bastion sorts nodes and edges by an explicit composite key before every expansion."
+          "description": "No third-party graph library guarantees stable iteration order across versions, and unstable path ordering breaks CI diffs and erodes trust. Permtrail sorts nodes and edges by an explicit composite key before every expansion."
         },
         {
           "name": "Path-aware risk model",
@@ -99,7 +99,7 @@
         },
         {
           "name": "Fingerprint-based diff",
-          "description": "`bastion diff` identifies changes by fingerprint, not file:line, so reformatting a file or adding a comment doesn't report phantom findings — a diff that cries wolf gets switched off."
+          "description": "`permtrail diff` identifies changes by fingerprint, not file:line, so reformatting a file or adding a comment doesn't report phantom findings — a diff that cries wolf gets switched off."
         }
       ],
       "algorithmDetails": [
@@ -127,24 +127,24 @@
           "description": "A chain is only as strong as its weakest link, so confidence propagates along the path.",
           "steps": [
             "When an escalation depends on an assumption static analysis can't verify (e.g. whether Kubernetes' built-in privilege-escalation prevention applies), the edge is marked MEDIUM.",
-            "The whole path inherits the minimum confidence of its edges — Bastion never claims certainty it doesn't have."
+            "The whole path inherits the minimum confidence of its edges — Permtrail never claims certainty it doesn't have."
           ]
         }
       ],
       "datasetInfo": {
-        "description": "A rule set that has only ever seen its own fixtures is tuned to its own fixtures. Bastion was calibrated against 9 widely-used public Helm charts — 374 rendered manifests — which surfaced three real bugs (all fixed and regression-tested) and produced the numbers below.",
+        "description": "A rule set that has only ever seen its own fixtures is tuned to its own fixtures. Permtrail was calibrated against 9 widely-used public Helm charts — 374 rendered manifests — which surfaced three real bugs (all fixed and regression-tested) and produced the numbers below.",
         "highlights": [
           "Charts: ingress-nginx, cert-manager, kube-prometheus-stack, prometheus-node-exporter, argo-cd, argo-workflows, kyverno, grafana, promtail (rendered with helm template).",
           "Headline paths — all real grants in the shipped charts, verifiable at file:line: argo-cd/argocd-application-controller → cluster-admin; cert-manager/cert-manager-cainjector → cluster-admin; ingress-nginx admission → cluster-admin; kyverno admission-controller → cluster-admin; promtail → node.",
-          "Real-chart paths are short (mostly 1–2 hops) and often inherent — an admission controller legitimately needs webhook write; Bastion names and explains it where a linter is silent.",
+          "Real-chart paths are short (mostly 1–2 hops) and often inherent — an admission controller legitimately needs webhook write; Permtrail names and explains it where a linter is silent.",
           "Posture range 13–93: RBAC-heavy operators score between 13 and 31; low-privilege charts (grafana, node-exporter) score 88–93 — the saturating-score fix working."
         ]
       },
-      "results": "On nine real public Helm charts (374 manifests), Bastion produced 224 findings, 65 of them P0, and 72 escalation paths, while kube-score produced 408 findings and zero about RBAC or escalation; checkov, with 366 failed checks of which about 58 concern RBAC, also reports no path. In argo-cd alone it found 36 paths; those include alternate routes, and reduce to 12 distinct pairs of starting point and target. The fix plan then measures which single binding closes the most routes by re-running the whole analysis without it. The slowest chart took 6.2s, and every path cites file:line evidence for each hop. The findings were counted rather than audited one by one, so no false-positive rate is claimed.",
+      "results": "On nine real public Helm charts (374 manifests), Permtrail produced 224 findings, 65 of them P0, and 72 escalation paths, while kube-score produced 408 findings and zero about RBAC or escalation; checkov, with 366 failed checks of which about 58 concern RBAC, also reports no path. In argo-cd alone it found 36 paths; those include alternate routes, and reduce to 12 distinct pairs of starting point and target. The fix plan then measures which single binding closes the most routes by re-running the whole analysis without it. The slowest chart took 6.2s, and every path cites file:line evidence for each hop. The findings were counted rather than audited one by one, so no false-positive rate is claimed.",
       "resultsHighlights": [
         {
           "label": "The gap, measured",
-          "value": "kube-score: 0/408 findings about escalation. Bastion: 72 paths on the same input"
+          "value": "kube-score: 0/408 findings about escalation. Permtrail: 72 paths on the same input"
         },
         {
           "label": "argo-cd",
@@ -211,8 +211,8 @@
         "figures": [
           {
             "src": "/projects/bastion/summary-chain.svg",
-            "alt": "Summary card for the chain fixture: posture 56/100",
-            "caption": "The scoring idea, made visible: the chain fixture scores 56/100 with critical paths flagged…"
+            "alt": "Summary card for the chain fixture: posture 59/100",
+            "caption": "The scoring idea, made visible: the chain fixture scores 59/100 with critical paths flagged…"
           },
           {
             "src": "/projects/bastion/summary-hardened.svg",
@@ -228,7 +228,7 @@
           "Chart",
           "kube-score findings",
           "of which RBAC/escalation",
-          "Bastion escalation paths"
+          "Permtrail escalation paths"
         ],
         "rows": [
           {
@@ -277,8 +277,8 @@
       },
       "comparisonFigure": {
         "src": "/projects/bastion/three-facts.svg",
-        "alt": "9 charts scanned, 0 linter RBAC findings, 72 paths found by Bastion",
-        "caption": "The comparison in three facts: 9 real Helm charts scanned, 0 RBAC/escalation findings from a popular linter, 72 escalation paths found by Bastion on the identical input."
+        "alt": "9 charts scanned, 0 linter RBAC findings, 72 paths found by Permtrail",
+        "caption": "The comparison in three facts: 9 real Helm charts scanned, 0 RBAC/escalation findings from a popular linter, 72 escalation paths found by Permtrail on the identical input."
       },
       "comparativeAnalysis": [
         {
@@ -289,7 +289,7 @@
         {
           "approach": "kubesplaining",
           "strength": "The closest alternative: attack paths offline or live, more rules, EKS support",
-          "weakness": "Bastion adds the merge-time diff on plain manifests, a measured fix plan and byte-identical output between runs"
+          "weakness": "Permtrail adds the merge-time diff on plain manifests, a measured fix plan and byte-identical output between runs"
         },
         {
           "approach": "KubeHound",
@@ -302,20 +302,20 @@
           "weakness": "Live-cluster or collected-JSON; per-identity, not path-connected, and mostly no per-edge justification"
         },
         {
-          "approach": "Bastion",
+          "approach": "Permtrail",
           "strength": "Offline & pre-merge, attack paths, cross-linkage, per-edge justification with file:line",
           "weakness": "Infers from manifests, not runtime; assumes admission enforcement absent unless in the input; conjunctions approximated as single edges"
         }
       ],
-      "comparativeConclusion": "Bastion answers the one question the others structurally can't — 'which identity can reach cluster-admin, and through what chain?' — offline, pre-merge, with a cited justification for every hop.",
+      "comparativeConclusion": "Permtrail answers the one question the others structurally can't — 'which identity can reach cluster-admin, and through what chain?' — offline, pre-merge, with a cited justification for every hop.",
       "useCases": [
         {
           "title": "Pre-merge RBAC review",
-          "description": "Scan a manifest tree or rendered Helm chart in CI and block a pull request that introduces a new route to cluster-admin with `bastion diff --fail-on-new-path`."
+          "description": "Scan a manifest tree or rendered Helm chart in CI and block a pull request that introduces a new route to cluster-admin with `permtrail diff --fail-on-new-path`."
         },
         {
           "title": "Answering 'can X reach Y?'",
-          "description": "`bastion paths ./manifests --from ci-runner --to cluster-admin` returns the exact chain, each hop justified and cited to a file:line, or nothing if no path exists."
+          "description": "`permtrail paths ./manifests --from ci-runner --to cluster-admin` returns the exact chain, each hop justified and cited to a file:line, or nothing if no path exists."
         },
         {
           "title": "Helm chart due diligence",
@@ -335,16 +335,16 @@
         }
       ],
       "knownLimitations": [
-        "Manifests are not a cluster: RBAC that exists in the cluster but not in the scanned files is invisible; bindings defined elsewhere don't exist as far as Bastion is concerned.",
+        "Manifests are not a cluster: RBAC that exists in the cluster but not in the scanned files is invisible; bindings defined elsewhere don't exist as far as Permtrail is concerned.",
         "Admission enforcement is assumed absent unless present in the input (it detects PSA labels and Kyverno/Gatekeeper resources, but can't see a webhook deployed elsewhere) — hence E2's MEDIUM confidence.",
-        "Paths are permission-derived possibility, not observed activity — Bastion reports the route, never walks it, and contains no code that could.",
+        "Paths are permission-derived possibility, not observed activity — Permtrail reports the route, never walks it, and contains no code that could.",
         "Conjunctions (escalations needing two permissions at once) are approximated as a single edge whose confidence reflects whether both preconditions were found; a hypergraph would model them exactly. A clean scan is evidence, not proof.",
         "Custom-resource and cloud paths stop at what the manifests say: Argo CD project restrictions are not read, and a cloud role's own permissions are unknown."
       ],
       "roadmap": [
-        "Research manuscript in preparation: “Bastion: Offline Attack-Path Analysis of Kubernetes RBAC and Pod Security” — targeting arXiv (cs.CR / cs.SE).",
+        "Research manuscript in preparation: “Permtrail: Offline Attack-Path Analysis of Kubernetes RBAC and Pod Security” — targeting arXiv (cs.CR / cs.SE).",
         "Deeper container-escape taxonomy, informed by KubeHound's edge types.",
-        "Optional least-privilege Role suggestions (not just 'which rule to delete').",
+        "Complete minimal Roles. Findings already suggest a narrowed rule; a full Role needs to know what the workload really uses.",
         "Broader admission-policy awareness for enforced-but-external webhooks."
       ],
       "engineeringRigor": [
@@ -371,8 +371,8 @@
       ],
       "systemArchitectureDiagram": {
         "src": "/projects/bastion/linter-vs-graph.svg",
-        "alt": "A linter reports seven disconnected warnings; Bastion reports one connected escalation path",
-        "caption": "Same cluster, two views: a per-resource linter sees seven disconnected warnings; Bastion sees the one connected path — a CI ServiceAccount to cluster-admin — with every step labeled."
+        "alt": "A linter reports seven disconnected warnings; Permtrail reports one connected escalation path",
+        "caption": "Same cluster, two views: a per-resource linter sees seven disconnected warnings; Permtrail sees the one connected path — a CI ServiceAccount to cluster-admin — with every step labeled."
       },
       "backboneArchitectureDiagram": {
         "src": "/projects/bastion/path-two-hop.svg",
@@ -386,18 +386,18 @@
       },
       "methodologyDiagram": {
         "src": "/projects/bastion/terminal-paths.svg",
-        "alt": "bastion paths terminal output with per-edge evidence",
-        "caption": "Real `bastion paths` output against the chain fixture: the four-step path, a plain-English justification for each hop, and file:line evidence for every edge — with the whole path marked MEDIUM because its weakest edge is."
+        "alt": "permtrail paths terminal output with per-edge evidence",
+        "caption": "Real `permtrail paths` output against the chain fixture: the four-step path, a plain-English justification for each hop, and file:line evidence for every edge — with the whole path marked MEDIUM because its weakest edge is."
       },
       "architectureDiagram": {
         "src": "/projects/bastion/path-node.svg",
         "alt": "An escalation path to the node",
-        "caption": "A path to a different critical terminal — the node — via a hostPath mount and nodes/proxy: Bastion searches toward cluster-admin, node, and secrets, not just a single sink."
+        "caption": "A path to a different critical terminal — the node — via a hostPath mount and nodes/proxy: Permtrail searches toward cluster-admin, node, and secrets, not just a single sink."
       },
       "qualitativeResultsFigure": {
         "src": "/projects/bastion/terminal-diff.svg",
-        "alt": "bastion diff terminal output showing new escalation paths and a posture drop",
-        "caption": "The CI diff gate: `bastion diff` flags three newly-introduced escalation paths, a posture drop from 89 to 56, and fails the gate — catching the escalation in review, before it ships."
+        "alt": "permtrail diff terminal output showing new escalation paths and a posture drop",
+        "caption": "The CI diff gate: `permtrail diff` flags three newly-introduced escalation paths, a posture drop from 89 to 59, and fails the gate — catching the escalation in review, before it ships."
       },
       "techStack": [
         "Python 3.11+",
@@ -409,14 +409,57 @@
         "Helm",
         "pytest / ruff / mypy"
       ],
-      "githubUrl": "https://github.com/mk12002/Bastion",
-      "liveUrl": "",
+      "githubUrl": "https://github.com/mk12002/permtrail",
+      "liveUrl": "https://huggingface.co/spaces/mk12002/permtrail",
+      "installCommand": "pip install permtrail",
+      "links": [
+        {
+          "type": "docs",
+          "label": "Documentation",
+          "url": "https://mk12002.github.io/permtrail/"
+        },
+        {
+          "type": "pypi",
+          "label": "PyPI",
+          "url": "https://pypi.org/project/permtrail/"
+        },
+        {
+          "type": "docker",
+          "label": "Docker image",
+          "url": "https://github.com/mk12002/permtrail/pkgs/container/permtrail"
+        },
+        {
+          "type": "proof",
+          "label": "Live-cluster validation",
+          "url": "https://github.com/mk12002/permtrail/blob/main/docs/VALIDATION.md"
+        },
+        {
+          "type": "release",
+          "label": "v0.1.0 release",
+          "url": "https://github.com/mk12002/permtrail/releases/tag/v0.1.0"
+        },
+        {
+          "type": "doi",
+          "label": "DOI 10.5281/zenodo.25443911",
+          "url": "https://doi.org/10.5281/zenodo.25443911"
+        },
+        {
+          "type": "cite",
+          "label": "Cite v0.1.0",
+          "url": "https://doi.org/10.5281/zenodo.25443912"
+        },
+        {
+          "type": "archive",
+          "label": "Software Heritage archive",
+          "url": "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mk12002/permtrail"
+        }
+      ],
       "status": "active",
       "type": "security-scanner",
       "caseStudyUrl": "/case-study",
       "deepDive": [
         {
-          "title": "What changed in the December 2026 engine",
+          "title": "What the first release (v0.1.0) brings",
           "items": [
             "A fix plan: the few bindings that close the most routes, each measured by re-running the analysis without it instead of counting mentions.",
             "Built-in roles are understood. The rules of the 31 roles Kubernetes creates by itself ship with the tool; before, a binding to the built-in `cluster-admin` scored a perfect 100.",
@@ -489,8 +532,26 @@
           }
         },
         {
+          "title": "A report people can act on",
+          "description": "The HTML report is one self-contained file. It opens with the headline path and a posture score whose formula is printed next to it, then draws each route as a diagram with the reason, the rule and the file and line for every step.",
+          "figures": [
+            {
+              "src": "/projects/bastion/report-html.png",
+              "alt": "Permtrail HTML report: posture 59/100 and the path from core/controller-sa to cluster-admin",
+              "caption": "Top of the real report for the worked example: posture 59/100, three critical paths."
+            }
+          ]
+        },
+        {
           "title": "Checked against a real cluster",
-          "description": "A harness applies the test manifests to a throwaway cluster and asks Kubernetes' own authorizer about every edge the tool reports, and about the safe neighbour of each one. All 25 checks agree on k3s v1.31. A server-side dry run also confirms the calibration: the last hop of the worked example is marked MEDIUM because the account lacks the `bind` verb, and the API server does refuse it."
+          "description": "A harness applies the test manifests to a throwaway cluster and asks Kubernetes' own authorizer about every edge the tool reports, and about the safe neighbour of each one. All 25 checks agree on k3s v1.31. A server-side dry run also confirms the calibration: the last hop of the worked example is marked MEDIUM because the account lacks the `bind` verb, and the API server does refuse it.",
+          "figures": [
+            {
+              "src": "/projects/bastion/live-validation.png",
+              "alt": "Terminal output: 25 authorization checks passed, 0 failed, against a live k3s cluster",
+              "caption": "The validation run: every reported edge is allowed by the cluster, and every safe neighbour is denied."
+            }
+          ]
         },
         {
           "title": "False confidence it got rid of",
@@ -920,6 +981,36 @@
           "type": "doi",
           "label": "DOI 10.5281/zenodo.25429828",
           "url": "https://doi.org/10.5281/zenodo.25429828"
+        },
+        {
+          "type": "cite",
+          "label": "Cite v0.4.0",
+          "url": "https://doi.org/10.5281/zenodo.25429829"
+        },
+        {
+          "type": "archive",
+          "label": "Software Heritage archive",
+          "url": "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mk12002/Hornwork"
+        },
+        {
+          "type": "pypi",
+          "label": "bartizan",
+          "url": "https://pypi.org/project/bartizan/"
+        },
+        {
+          "type": "pypi",
+          "label": "keepward",
+          "url": "https://pypi.org/project/keepward/"
+        },
+        {
+          "type": "pypi",
+          "label": "muniment",
+          "url": "https://pypi.org/project/muniment/"
+        },
+        {
+          "type": "pypi",
+          "label": "hornwork-core",
+          "url": "https://pypi.org/project/hornwork-core/"
         }
       ],
       "deepDive": [
@@ -1060,7 +1151,7 @@
     },
     {
       "slug": "lattice",
-      "title": "Lattice: Post-Quantum Cryptography Readiness Scanner",
+      "title": "pqsift: Post-Quantum Cryptography Readiness Scanner",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity"
@@ -1078,13 +1169,13 @@
         "NIST IR 8547",
         "Keys & Certificates"
       ],
-      "description": "Lattice is a crypto-agility and post-quantum-readiness scanner. It statically analyzes a codebase, produces a Cryptographic Bill of Materials (CBOM), grades every cryptographic usage for both quantum vulnerability and classical weakness, and emits a prioritized migration roadmap toward the NIST post-quantum standards. It is defensive and fully offline: it reads files locally, writes reports locally, makes no network calls, never attempts to break cryptography, and never writes key material into a report. Version 0.5 adds migration deadlines from NIST IR 8547, an ordered migration plan, compiled-binary and keystore detection, hand-written-crypto recognition, a pull-request GitHub Action and a read-only MCP server for AI assistants.",
-      "overview": "The post-quantum threat in three sentences: adversaries can record encrypted traffic today and decrypt it once a cryptographically relevant quantum computer exists — 'harvest now, decrypt later'. Shor's algorithm breaks RSA, Diffie-Hellman, and all elliptic-curve cryptography outright. AES and SHA-256 are not flagged, because NIST keeps both. NIST has standardized the replacements — ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) / SLH-DSA (FIPS 205) for signatures — and migrating to them starts with knowing what cryptography you actually have. Lattice builds that inventory, grades it, and turns it into an actionable, CI-gate-able roadmap.",
+      "description": "pqsift is a crypto-agility and post-quantum-readiness scanner. It statically analyzes a codebase, produces a Cryptographic Bill of Materials (CBOM), grades every cryptographic usage for both quantum vulnerability and classical weakness, and emits a prioritized migration roadmap toward the NIST post-quantum standards. It is defensive and fully offline: it reads files locally, writes reports locally, makes no network calls, never attempts to break cryptography, and never writes key material into a report. Version 0.5 adds migration deadlines from NIST IR 8547, an ordered migration plan, compiled-binary and keystore detection, hand-written-crypto recognition, a pull-request GitHub Action and a read-only MCP server for AI assistants. Published on PyPI as `pqsift` (v0.5.0), with a GitHub Action, a documentation site and a citable Zenodo DOI. The project was called Lattice until v0.5.0.",
+      "overview": "The post-quantum threat in three sentences: adversaries can record encrypted traffic today and decrypt it once a cryptographically relevant quantum computer exists — 'harvest now, decrypt later'. Shor's algorithm breaks RSA, Diffie-Hellman, and all elliptic-curve cryptography outright. AES and SHA-256 are not flagged, because NIST keeps both. NIST has standardized the replacements — ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) / SLH-DSA (FIPS 205) for signatures — and migrating to them starts with knowing what cryptography you actually have. pqsift builds that inventory, grades it, and turns it into an actionable, CI-gate-able roadmap.",
       "problem": "Most organizations cannot answer a simple question: where is our vulnerable cryptography? RSA and ECC are woven through TLS configs, signing code, certificates, and dependency trees, and there is no single place that lists them. Without an inventory, a post-quantum migration is impossible to plan and impossible to prioritize — and every day of delay extends the window in which today's captured ciphertext can be decrypted later.",
       "motivation": [
         "The migration to post-quantum cryptography is the largest cryptographic transition in the history of computing, and it cannot begin without discovery. A Cryptographic Bill of Materials is to crypto-agility what an SBOM is to supply-chain security.",
         "Harvest-now-decrypt-later makes this urgent rather than theoretical: data with a long confidentiality lifetime (health records, state secrets, financial data) captured today is already exposed to a future quantum adversary, so key-establishment crypto must be graded more severely than a signature that mostly cannot be retro-forged.",
-        "A security tool's own dependencies are an attack surface, so Lattice is standard-library only — zero runtime dependencies — and hardened against the hostile source trees it reads."
+        "A security tool's own dependencies are an attack surface, so pqsift is standard-library only — zero runtime dependencies — and hardened against the hostile source trees it reads."
       ],
       "keyMetrics": [
         {
@@ -1117,13 +1208,13 @@
         }
       ],
       "approach": {
-        "description": "Lattice runs a family of language-aware detectors over a source tree, builds a CBOM of every cryptographic asset it can find, and grades each asset twice — once for quantum status and once for classical status — combining the two into a single migration priority with a one-line justification. It is built for the whole lifecycle of a migration, not just a one-shot scan.",
+        "description": "pqsift runs a family of language-aware detectors over a source tree, builds a CBOM of every cryptographic asset it can find, and grades each asset twice — once for quantum status and once for classical status — combining the two into a single migration priority with a one-line justification. It is built for the whole lifecycle of a migration, not just a one-shot scan.",
         "steps": [
           "Detect cryptography in 12 languages, compiled programs, keys and certificates, infrastructure configuration and dependency lockfiles. Python is fully parsed; the other languages use patterns over comment-stripped source.",
           "Grade each asset for quantum status (Shor-broken / safe) and classical status (broken / deprecated / secure) from a reviewed knowledge base.",
           "Combine the two grades into a P0–P3 priority, raising quantum-broken key establishment to P0 whenever harvest-now-decrypt-later exposure applies.",
           "Emit CBOM JSON for compliance tooling, a self-contained offline HTML report for humans, and SARIF for code-scanning UIs; gate merges with --fail-on P0.",
-          "Support the migration lifecycle: accepted-risk suppression with a mandatory reason + optional expiry (lattice.toml), deterministic drift detection (lattice diff), and compliance policy packs (--policy cnsa2)."
+          "Support the migration lifecycle: accepted-risk suppression with a mandatory reason + optional expiry (pqsift.toml), deterministic drift detection (pqsift diff), and compliance policy packs (--policy cnsa2)."
         ]
       },
       "architectureComponents": [
@@ -1133,7 +1224,7 @@
         },
         {
           "name": "Algorithm knowledge base",
-          "description": "A reviewed truth table (lattice/rules/algorithms.py, inspectable via `lattice rules list`) mapping every algorithm and its synonyms to quantum and classical status."
+          "description": "A reviewed truth table (src/pqsift/rules/algorithms.py, inspectable via `pqsift rules list`) mapping every algorithm and its synonyms to quantum and classical status."
         },
         {
           "name": "Risk / priority engine",
@@ -1145,7 +1236,7 @@
         },
         {
           "name": "Lifecycle tooling",
-          "description": "lattice.toml accepted-risks, `lattice diff` deterministic CBOM comparison with --fail-on-new, and compliance policy packs like CNSA 2.0."
+          "description": "pqsift.toml accepted-risks, `pqsift diff` deterministic CBOM comparison with --fail-on-new, and compliance policy packs like CNSA 2.0."
         }
       ],
       "algorithmDetails": [
@@ -1175,7 +1266,7 @@
           "steps": []
         }
       ],
-      "results": "Run on 39 well-known projects at pinned commits, from WordPress and Redis to Kafka, Bitcoin Core and Signal, Lattice read 195,540 files and reported 10,842 findings in 17 minutes on one laptop without a crash. Accuracy was measured on random samples from 13 projects it had never been run on, each case judged once against the source by an AI coding assistant rather than by independent reviewers, so treat it as good to within about ten points: 93% of reported findings were correct (210 of 225), and 96% of real uses had their algorithm in the inventory (75 of 78), though only 68% were reported at their exact line. On a public CBOM benchmark it finds 390 of 410 cases (95.1%) with no false alarms on the clean files, up from 193 in version 0.4; that score comes from the project's own scoring script. A low readiness score is not a security hole: most findings are ordinary RSA and elliptic curves that are fine today and have a deadline.",
+      "results": "Run on 39 well-known projects at pinned commits, from WordPress and Redis to Kafka, Bitcoin Core and Signal, pqsift read 195,540 files and reported 10,842 findings in 17 minutes on one laptop without a crash. Accuracy was measured on random samples from 13 projects it had never been run on, each case judged once against the source by an AI coding assistant rather than by independent reviewers, so treat it as good to within about ten points: 93% of reported findings were correct (210 of 225), and 96% of real uses had their algorithm in the inventory (75 of 78), though only 68% were reported at their exact line. On a public CBOM benchmark it finds 390 of 410 cases (95.1%) with no false alarms on the clean files, up from 193 in version 0.4; that score comes from the project's own scoring script. A low readiness score is not a security hole: most findings are ordinary RSA and elliptic curves that are fine today and have a deadline.",
       "resultsHighlights": [
         {
           "label": "Measured accuracy",
@@ -1245,12 +1336,12 @@
         "figures": [
           {
             "src": "/projects/lattice/terminal-scan.svg",
-            "alt": "lattice scan terminal output",
+            "alt": "pqsift scan terminal output",
             "caption": "A scan run: findings summarized by priority, a readiness score, and a non-zero exit under --fail-on P0."
           },
           {
             "src": "/projects/lattice/report-dark.png",
-            "alt": "Lattice HTML report, dark theme",
+            "alt": "pqsift HTML report, dark theme",
             "caption": "The same self-contained HTML report in dark theme — priority cards, the harvest-now-decrypt-later headline, and the prioritized findings table."
           }
         ]
@@ -1272,12 +1363,12 @@
           "weakness": "Runtime + network; don't inventory crypto in source, keys, or dependency manifests"
         },
         {
-          "approach": "Lattice",
+          "approach": "pqsift",
           "strength": "Offline, zero-dep, 12-language CBOM with two-axis quantum/classical grading + migration lifecycle",
           "weakness": "Static analysis misses dynamically selected algorithms; regex detectors carry documented false positives"
         }
       ],
-      "comparativeConclusion": "Lattice occupies the gap between general SAST and live TLS scanners: a crypto-specific, offline, source-level inventory purpose-built for planning a post-quantum migration.",
+      "comparativeConclusion": "pqsift occupies the gap between general SAST and live TLS scanners: a crypto-specific, offline, source-level inventory purpose-built for planning a post-quantum migration.",
       "useCases": [
         {
           "title": "Post-quantum migration planning",
@@ -1289,7 +1380,7 @@
         },
         {
           "title": "CI regression gates",
-          "description": "Block a PR that introduces weak or quantum-vulnerable crypto with `lattice diff --fail-on-new P0`, without failing on pre-existing findings."
+          "description": "Block a PR that introduces weak or quantum-vulnerable crypto with `pqsift diff --fail-on-new P0`, without failing on pre-existing findings."
         },
         {
           "title": "Compliance evidence",
@@ -1312,7 +1403,7 @@
         "RSA keys whose purpose is unclear count as key establishment (P0); if a file only signs with them they are P1."
       ],
       "roadmap": [
-        "Tool paper in preparation: “Lattice: A Zero-Dependency, Prioritized Cryptographic Bill of Materials Generator for Multi-Language Codebases”.",
+        "Tool paper in preparation: “pqsift: A Zero-Dependency, Prioritized Cryptographic Bill of Materials Generator for Multi-Language Codebases”.",
         "Broaden dynamic-usage detection where AST information is available.",
         "Additional compliance policy packs beyond CNSA 2.0.",
         "Expanded key-material and certificate-chain analysis."
@@ -1330,22 +1421,70 @@
         "NIST IR 8547",
         "Model Context Protocol"
       ],
-      "githubUrl": "https://github.com/mk12002/Lattice",
+      "githubUrl": "https://github.com/mk12002/pqsift",
       "liveUrl": "",
+      "installCommand": "pip install pqsift",
+      "links": [
+        {
+          "type": "docs",
+          "label": "Documentation",
+          "url": "https://mk12002.github.io/pqsift/"
+        },
+        {
+          "type": "pypi",
+          "label": "PyPI",
+          "url": "https://pypi.org/project/pqsift/"
+        },
+        {
+          "type": "proof",
+          "label": "Results on 39 real projects",
+          "url": "https://mk12002.github.io/pqsift/PROOF/"
+        },
+        {
+          "type": "report",
+          "label": "Sample report",
+          "url": "https://mk12002.github.io/pqsift/sample-report.html"
+        },
+        {
+          "type": "accuracy",
+          "label": "Accuracy notes",
+          "url": "https://mk12002.github.io/pqsift/ACCURACY_NOTES/"
+        },
+        {
+          "type": "release",
+          "label": "v0.5.0 release",
+          "url": "https://github.com/mk12002/pqsift/releases/tag/v0.5.0"
+        },
+        {
+          "type": "doi",
+          "label": "DOI 10.5281/zenodo.25453446",
+          "url": "https://doi.org/10.5281/zenodo.25453446"
+        },
+        {
+          "type": "cite",
+          "label": "Cite v0.5.0",
+          "url": "https://doi.org/10.5281/zenodo.25453447"
+        },
+        {
+          "type": "archive",
+          "label": "Software Heritage archive",
+          "url": "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mk12002/pqsift"
+        }
+      ],
       "status": "active",
       "type": "security-scanner",
       "systemArchitectureDiagram": {
         "src": "/projects/lattice/lattice-architecture.svg",
-        "alt": "Lattice scan pipeline architecture",
-        "caption": "How a Lattice scan works: language-aware detectors build a CBOM, the reviewed knowledge base grades each asset for quantum and classical status, and the risk engine emits prioritized findings as CBOM JSON, HTML, and SARIF."
+        "alt": "pqsift scan pipeline architecture",
+        "caption": "How a pqsift scan works: language-aware detectors build a CBOM, the reviewed knowledge base grades each asset for quantum and classical status, and the risk engine emits prioritized findings as CBOM JSON, HTML, and SARIF."
       },
       "flowDiagram": {
         "src": "/projects/lattice/lattice-scoring-model.svg",
-        "alt": "Lattice two-axis quantum/classical scoring model",
+        "alt": "pqsift two-axis quantum/classical scoring model",
         "caption": "The transparent scoring model: quantum status × classical status → a P0–P3 priority, with harvest-now-decrypt-later escalation raising quantum-broken key establishment to P0."
       },
       "datasetInfo": {
-        "description": "Lattice is measured on real public repositories, not just fixtures: 39 well-known projects at fixed commits, plus random samples from 13 projects the tool had never seen.",
+        "description": "pqsift is measured on real public repositories, not just fixtures: 39 well-known projects at fixed commits, plus random samples from 13 projects the tool had never seen.",
         "highlights": [
           "39 projects, 195,540 files, 10,842 findings, 17 minutes on one laptop, no crashes",
           "Precision sample: 210 of 225 reported findings correct",
@@ -1365,7 +1504,7 @@
         ],
         "rows": [
           {
-            "t": "Lattice",
+            "t": "pqsift",
             "w": "Command line, GitHub Action, MCP server",
             "s": "12 languages plus binaries, config and keys; deadlines per finding; judges pull requests on new findings only; offline, no dependencies",
             "k": "Patterns rather than full parsing outside Python; no containers or live servers"
@@ -1392,7 +1531,7 @@
       },
       "qualitativeResultsFigure": {
         "src": "/projects/lattice/report-light.png",
-        "alt": "Lattice self-contained HTML report",
+        "alt": "pqsift self-contained HTML report",
         "caption": "The self-contained HTML report (offline, light + dark themes): a CISO-readable executive summary, priority cards, the harvest-now-decrypt-later headline, and the full prioritized findings table."
       },
       "engineeringRigor": [
@@ -1420,7 +1559,7 @@
       "backboneArchitectureDiagram": {
         "src": "/projects/lattice/hndl-timeline.svg",
         "alt": "Harvest-now-decrypt-later timeline",
-        "caption": "Harvest-now-decrypt-later: data captured today under quantum-broken key establishment is exposed the moment a cryptographically relevant quantum computer exists — which is why Lattice grades key establishment more severely than signatures."
+        "caption": "Harvest-now-decrypt-later: data captured today under quantum-broken key establishment is exposed the moment a cryptographically relevant quantum computer exists — which is why pqsift grades key establishment more severely than signatures."
       },
       "deepDive": [
         {
@@ -1499,8 +1638,37 @@
           }
         },
         {
+          "title": "A thousand findings, one table",
+          "description": "HashiCorp Vault gives 1,031 findings. The report groups them by algorithm, so they become one list: what to change, where, by when and with what. It also says how many are in tests, so you can start with the code that ships.",
+          "figures": [
+            {
+              "src": "/projects/lattice/proof-vault-report.png",
+              "alt": "pqsift HTML report for HashiCorp Vault: readiness 56/100, migration deadlines and a table of what to change",
+              "caption": "Top of the real report for HashiCorp Vault. The score of 56 reflects algorithms with a migration deadline, not a vulnerability."
+            }
+          ]
+        },
+        {
+          "title": "A gate that ignores old problems",
+          "description": "Certbot already has plenty of findings, and none of them block a change. After one new use of MD5 is added, the gate fails and names that single line.",
+          "figures": [
+            {
+              "src": "/projects/lattice/proof-gate.png",
+              "alt": "pqsift failing a build on one new MD5 finding",
+              "caption": "`--baseline` compares with an earlier inventory: 312 findings in total, one of them new."
+            }
+          ]
+        },
+        {
           "title": "What it found in software you use",
           "description": "None of these is a vulnerability report.",
+          "figures": [
+            {
+              "src": "/projects/lattice/proof-openssh-terminal.png",
+              "alt": "pqsift scan of OpenSSH in the terminal",
+              "caption": "A real scan of OpenSSH: 917 files, 693 findings, 60% of key establishment already post-quantum."
+            }
+          ],
           "table": {
             "columns": [
               "Project",
@@ -1544,7 +1712,7 @@
     },
     {
       "slug": "portcullis",
-      "title": "Portcullis: CI/CD Pipeline Security Scanner",
+      "title": "Pipeward: CI/CD Pipeline Security Scanner",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity"
@@ -1565,12 +1733,12 @@
         "Attack Paths",
         "OWASP CI/CD Top 10"
       ],
-      "description": "CI/CD pipelines hold repository secrets, carry write-capable tokens, and routinely execute code from untrusted pull requests. One misconfiguration — a pull_request_target job that checks out PR code, a PR title interpolated into a shell line, a third-party action on a mutable tag — turns that combination into full repository compromise. Portcullis detects those misconfigurations statically and, unlike a linter, scores them by context: the same flaw is one severity level more dangerous wherever attacker-controlled input can reach it. Version 0.2 adds Azure Pipelines and Forgejo/Gitea, cross-file taint, end-to-end attack paths and autofixes that are verified by re-scanning. It scans its own pipelines, including its GitHub Action, at 100/100 in CI.",
-      "overview": "Portcullis normalizes GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and Forgejo/Gitea Actions into a single pipeline model, then runs 45 checks in seven families (R1–R7) across all of them. Its distinguishing idea is trigger-context escalation: a `curl | bash` step on `push` is hygiene, but the identical step reachable from `pull_request_target` escalates because an attacker can now control what runs. Taint is followed through env, outputs, reusable workflows and composite actions, and where a foothold links to secrets, a write token, OIDC, a self-hosted runner or a release, it reports the whole attack path: entry → foothold → capability. LOW-confidence findings are capped at P3, so they surface without blocking. Output is deterministic JSON, HTML, SARIF 2.1.0, Markdown, GitHub annotations and GitLab Code Quality.",
+      "description": "CI/CD pipelines hold repository secrets, carry write-capable tokens, and routinely execute code from untrusted pull requests. One misconfiguration — a pull_request_target job that checks out PR code, a PR title interpolated into a shell line, a third-party action on a mutable tag — turns that combination into full repository compromise. Pipeward detects those misconfigurations statically and, unlike a linter, scores them by context: the same flaw is one severity level more dangerous wherever attacker-controlled input can reach it. Version 0.2 adds Azure Pipelines and Forgejo/Gitea, cross-file taint, end-to-end attack paths and autofixes that are verified by re-scanning. It scans its own pipelines, including its GitHub Action, at 100/100 in CI. Published on PyPI as `pipeward` (v0.2.0), with a Docker image, a GitHub Action, a documentation site and a citable Zenodo DOI. The project was called Portcullis until v0.2.0.",
+      "overview": "Pipeward normalizes GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and Forgejo/Gitea Actions into a single pipeline model, then runs 45 checks in seven families (R1–R7) across all of them. Its distinguishing idea is trigger-context escalation: a `curl | bash` step on `push` is hygiene, but the identical step reachable from `pull_request_target` escalates because an attacker can now control what runs. Taint is followed through env, outputs, reusable workflows and composite actions, and where a foothold links to secrets, a write token, OIDC, a self-hosted runner or a release, it reports the whole attack path: entry → foothold → capability. LOW-confidence findings are capped at P3, so they surface without blocking. Output is deterministic JSON, HTML, SARIF 2.1.0, Markdown, GitHub annotations and GitLab Code Quality.",
       "problem": "The 2026 comparative study of nine pipeline scanners found that no single scanner covers all weakness categories, and most are single-platform (zizmor and actionlint are GitHub-only). Meanwhile the highest-impact CI vulnerabilities are precisely the ones that depend on context — an injection sink is only critical if an untrusted trigger can reach it — and per-rule severities can't express that. Teams running GitLab and Jenkins were left with far less tooling than GitHub users, and the tools they did have produced noise that buried the findings that mattered.",
       "motivation": [
         "CI/CD is now a primary target: pipelines are where secrets, write tokens, and untrusted PR code all meet, and a single misconfigured trigger can mean full repo compromise.",
-        "Severity without reachability is noise. Portcullis makes trigger context first-class so the same pattern is ranked by whether an attacker can actually control the input that reaches it.",
+        "Severity without reachability is noise. Pipeward makes trigger context first-class so the same pattern is ranked by whether an attacker can actually control the input that reaches it.",
         "Cross-platform coverage matters: normalizing GitHub, GitLab, and Jenkins to one model means a rule is written once and runs everywhere — including the GitLab and Jenkins files that GitHub-only scanners simply skip."
       ],
       "keyMetrics": [
@@ -1604,7 +1772,7 @@
         }
       ],
       "approach": {
-        "description": "Portcullis parses each platform with a line-number-preserving parser, normalizes it into one Pipeline model, runs taint analysis to establish reachability from untrusted triggers, applies the R1–R7 rules once against the model, then folds findings into P0–P3 priorities through a transparent risk model. Every stage is offline and deterministic.",
+        "description": "Pipeward parses each platform with a line-number-preserving parser, normalizes it into one Pipeline model, runs taint analysis to establish reachability from untrusted triggers, applies the R1–R7 rules once against the model, then folds findings into P0–P3 priorities through a transparent risk model. Every stage is offline and deterministic.",
         "steps": [
           "Parse GitHub Actions, GitLab CI, Jenkinsfiles, Azure Pipelines and Forgejo/Gitea workflows into one normalized Pipeline model (via ruamel.yaml for line-accurate positions).",
           "Run taint analysis: mark jobs reachable from untrusted triggers (pull_request_target, workflow_run, MR untrusted context, CHANGE_* variables).",
@@ -1673,7 +1841,7 @@
           ]
         }
       ],
-      "results": "Portcullis 0.2 was run on 1,041 pipeline files from 30 well-known projects (pytorch, next.js, react, grafana, vscode, dotnet/runtime, kafka, gitlab-runner, mesa, forgejo and others), each pinned to an exact commit. It took 12.4 seconds with zero crashes. The run exposed 15 parser and precision problems in the tool itself, all fixed with regression tests. It reported 8 attack paths, all at MEDIUM confidence or below; each was reviewed by hand and none was confirmed exploitable. An earlier head-to-head with zizmor 1.27.0 showed the two tools agreeing on which repositories are healthy, with Portcullis also covering the GitLab and Jenkins files zizmor does not audit.",
+      "results": "Pipeward 0.2 was run on 1,041 pipeline files from 30 well-known projects (pytorch, next.js, react, grafana, vscode, dotnet/runtime, kafka, gitlab-runner, mesa, forgejo and others), each pinned to an exact commit. It took 12.4 seconds with zero crashes. The run exposed 15 parser and precision problems in the tool itself, all fixed with regression tests. It reported 8 attack paths, all at MEDIUM confidence or below; each was reviewed by hand and none was confirmed exploitable. An earlier head-to-head with zizmor 1.27.0 showed the two tools agreeing on which repositories are healthy, with Pipeward also covering the GitLab and Jenkins files zizmor does not audit.",
       "resultsHighlights": [
         {
           "label": "Real-world proof",
@@ -1694,11 +1862,11 @@
       ],
       "comparisonTable": {
         "label": "Head-to-head vs zizmor 1.27.0 (identical inputs, offline, config-free)",
-        "caption": "zizmor is the strongest GitHub-only comparison. The tools agree directionally on repo health but differ by design on calibration philosophy — and Portcullis additionally scans the GitLab/Jenkins files zizmor cannot. Measured with version 0.1.",
+        "caption": "zizmor is the strongest GitHub-only comparison. The tools agree directionally on repo health but differ by design on calibration philosophy — and Pipeward additionally scans the GitLab/Jenkins files zizmor cannot. Measured with version 0.1.",
         "columns": [
           "Project",
           "zizmor",
-          "Portcullis",
+          "Pipeward",
           "Reading"
         ],
         "rows": [
@@ -1718,13 +1886,13 @@
             "project": "actions/runner",
             "zizmor": "230 findings (66 high)",
             "portcullis": "81 findings (0 P0, 10 P1)",
-            "reading": "philosophy divergence — Portcullis separates first- vs third-party pinning"
+            "reading": "philosophy divergence — Pipeward separates first- vs third-party pinning"
           },
           {
             "project": "GitLab / Jenkins files",
             "zizmor": "'no audit was performed'",
             "portcullis": "scanned all 8, scores 85–100",
-            "reading": "Portcullis-only capability"
+            "reading": "Pipeward-only capability"
           }
         ]
       },
@@ -1745,16 +1913,16 @@
           "weakness": "GitHub only, and runs in GitHub"
         },
         {
-          "approach": "Portcullis",
+          "approach": "Pipeward",
           "strength": "One model across 5 CI systems + context escalation + architecture-level noise control + attack paths",
           "weakness": "Jenkins/Groovy parsing is best-effort (capped at MEDIUM); remote reusable workflows are not fetched"
         }
       ],
-      "comparativeConclusion": "Independently, both tools rank the same projects healthy vs. problematic — corroboration that Portcullis catches real issues, not noise — while its priority-first calibration and multi-platform reach cover ground zizmor structurally can't.",
+      "comparativeConclusion": "Independently, both tools rank the same projects healthy vs. problematic — corroboration that Pipeward catches real issues, not noise — while its priority-first calibration and multi-platform reach cover ground zizmor structurally can't.",
       "useCases": [
         {
           "title": "PR-time pipeline gate",
-          "description": "Run Portcullis with --fail-on P0 so a pull_request_target checkout of PR code or an injection sink reachable from untrusted input blocks the merge."
+          "description": "Run Pipeward with --fail-on P0 so a pull_request_target checkout of PR code or an injection sink reachable from untrusted input blocks the merge."
         },
         {
           "title": "Multi-platform audit",
@@ -1780,7 +1948,7 @@
         "High-entropy secret detection has false positives, surfaced at LOW confidence."
       ],
       "roadmap": [
-        "Research manuscript in preparation: “Portcullis: Trigger-Context Reachability for Multi-Platform CI/CD Pipeline Security Analysis” — targeting an arXiv preprint / software-security workshop.",
+        "Research manuscript in preparation: “Pipeward: Trigger-Context Reachability for Multi-Platform CI/CD Pipeline Security Analysis” — targeting an arXiv preprint / software-security workshop.",
         "Deeper reusable-workflow following across repositories.",
         "Expanded taint sources for emerging trigger types."
       ],
@@ -1794,19 +1962,72 @@
         "GitHub Actions / GitLab CI / Jenkins / Azure Pipelines / Forgejo",
         "GitHub Advisory Database"
       ],
-      "githubUrl": "https://github.com/mk12002/Portcullis",
+      "githubUrl": "https://github.com/mk12002/pipeward",
       "liveUrl": "",
+      "installCommand": "pip install pipeward",
+      "links": [
+        {
+          "type": "docs",
+          "label": "Documentation",
+          "url": "https://mk12002.github.io/pipeward/"
+        },
+        {
+          "type": "pypi",
+          "label": "PyPI",
+          "url": "https://pypi.org/project/pipeward/"
+        },
+        {
+          "type": "docker",
+          "label": "Docker image",
+          "url": "https://github.com/mk12002/pipeward/pkgs/container/pipeward"
+        },
+        {
+          "type": "proof",
+          "label": "Proof page",
+          "url": "https://mk12002.github.io/pipeward/proof/"
+        },
+        {
+          "type": "report",
+          "label": "Real-world evaluation",
+          "url": "https://mk12002.github.io/pipeward/benchmarks/evaluation/"
+        },
+        {
+          "type": "accuracy",
+          "label": "Comparison with other tools",
+          "url": "https://mk12002.github.io/pipeward/benchmarks/comparison/"
+        },
+        {
+          "type": "release",
+          "label": "v0.2.0 release",
+          "url": "https://github.com/mk12002/pipeward/releases/tag/v0.2.0"
+        },
+        {
+          "type": "doi",
+          "label": "DOI 10.5281/zenodo.25455464",
+          "url": "https://doi.org/10.5281/zenodo.25455464"
+        },
+        {
+          "type": "cite",
+          "label": "Cite v0.2.0",
+          "url": "https://doi.org/10.5281/zenodo.25455465"
+        },
+        {
+          "type": "archive",
+          "label": "Software Heritage archive",
+          "url": "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mk12002/pipeward"
+        }
+      ],
       "status": "active",
       "type": "security-scanner",
       "systemArchitectureDiagram": {
         "src": "/projects/portcullis/architecture.svg",
-        "alt": "Portcullis architecture",
+        "alt": "Pipeward architecture",
         "caption": "Each CI system's files are parsed into one Pipeline model; rules, taint and the risk model run once over it. (Diagram from version 0.1; Azure Pipelines and Forgejo/Gitea were added in 0.2.)"
       },
       "flowDiagram": {
         "src": "/projects/portcullis/pwn-request-flow.svg",
         "alt": "pwn-request attack flow",
-        "caption": "The pwn-request pattern Portcullis elevates: a pull_request_target job checks out and runs attacker-controlled PR code with repository secrets in scope — a P2 hygiene step on push becomes a P0 here."
+        "caption": "The pwn-request pattern Pipeward elevates: a pull_request_target job checks out and runs attacker-controlled PR code with repository secrets in scope — a P2 hygiene step on push becomes a P0 here."
       },
       "datasetInfo": {
         "description": "Evaluated on 1,041 real pipeline files from 30 well-known projects covering every supported CI system, each pinned to an exact commit so the run can be repeated.",
@@ -1847,14 +2068,14 @@
         ],
         "figures": [
           {
-            "src": "/projects/portcullis/terminal.svg",
-            "alt": "Portcullis terminal output",
-            "caption": "A scan of the bundled inert-but-vulnerable fixtures — context escalation marked with ↑ in every output."
+            "src": "/projects/portcullis/terminal-scan.png",
+            "alt": "Pipeward terminal output",
+            "caption": "Real output on a harmless demo repository: one scan writes four report formats, then a CI gate prints the annotations GitHub shows on the pull request."
           },
           {
-            "src": "/projects/portcullis/report-preview.svg",
-            "alt": "Portcullis self-contained HTML report",
-            "caption": "The self-contained HTML report: a documented 0–100 score, priority breakdown, and per-finding evidence with concrete remediation."
+            "src": "/projects/portcullis/report-overview.png",
+            "alt": "Pipeward self-contained HTML report",
+            "caption": "Top of the HTML report for the same demo repository: score, grade and attack paths, each drawn from entry to what the attacker gets."
           }
         ]
       },
@@ -1933,8 +2154,30 @@
           }
         },
         {
+          "title": "Why a finding is urgent",
+          "description": "Each finding says why it was raised, where it is, and how the attacker's text got there. In this one, a branch name passes through a caller's input into a composite action and ends up in a shell line.",
+          "figures": [
+            {
+              "src": "/projects/portcullis/report-finding-detail.png",
+              "alt": "Three Pipeward findings with priority, confidence, escalation reason, evidence and fix",
+              "caption": "Real finding cards: the escalation reason, the file and line, the path the data took, and a concrete fix."
+            }
+          ]
+        },
+        {
+          "title": "A fix that has to prove itself",
+          "description": "`pipeward fix` previews the change as a diff. After each edit it scans again, and a fix that leaves its finding in place or adds a new one is rolled back.",
+          "figures": [
+            {
+              "src": "/projects/portcullis/terminal-fix.png",
+              "alt": "pipeward fix showing a diff that moves the pull-request title into an environment variable",
+              "caption": "A dry run: the pull-request title moves out of the shell line, and the checkout stops keeping credentials."
+            }
+          ]
+        },
+        {
           "title": "The hunt for false positives",
-          "description": "Beyond the pinned test corpus, it scanned the workflow folders of 9,162 popular GitHub repositories (67,258 files) and the highest-ranked results were read against the source. That exposed nineteen kinds of false positive, all fixed with regression tests. It also surfaced a small number of genuine, outsider-exploitable injections; those are handled through private disclosure and are not named anywhere, including here.",
+          "description": "Beyond the pinned test corpus, it scanned the workflow folders of 9,162 popular GitHub repositories (67,258 files) and the highest-ranked results were read against the source. That exposed nineteen kinds of false positive, all fixed with regression tests. It also surfaced a small number of genuine, outsider-exploitable injections; those are handled through private disclosure and are not named anywhere, including here. A second sweep covered 4,257 repositories from about 135 well-known organizations (33,122 pipeline files) with no scan errors. Almost every privileged workflow it flagged turned out to be correctly guarded.",
           "table": {
             "columns": [
               "Looked dangerous",
@@ -2004,7 +2247,7 @@
     },
     {
       "slug": "stowaway",
-      "title": "Stowaway: Offline Supply-Chain Integrity Scanner",
+      "title": "Stowscan: Offline Supply-Chain Integrity Scanner",
       "category": "Cybersecurity",
       "categories": [
         "Cybersecurity"
@@ -2023,13 +2266,13 @@
         "Coding Agents / MCP",
         "GitHub Actions"
       ],
-      "description": "Stowaway is an offline software supply-chain integrity scanner. It catches the attacks that have no CVE: attackers publish typosquats one keystroke from famous names and wait for a mistyped install; they exploit dependency confusion by registering your internal package names on public registries so resolvers fetch their code instead of yours; and they hide install-hook malware — code that runs the moment a package is installed, before you ever import it — behind obfuscation and tampered lockfiles. Stowaway detects all of these across npm, PyPI, Go and Cargo. Version 0.2 adds known-malware data (52,000 names), files that run code when a project is opened, a pull-request diff mode, package checks before install, and an MCP server so coding agents can vet a name first.",
-      "overview": "Stowaway is fully offline (zero network I/O at scan time), fully static (scanned code is never executed), and deterministic (same input → byte-identical output). A single pass walks the tree with size caps and .gitignore awareness, hands each ecosystem's manifests/lockfiles/install-hooks to its parser, runs all nine rule families over the resulting ScanContext, folds findings into per-package priorities via a transparent risk model, and emits JSON, self-contained HTML, and SARIF 2.1.0 with a --fail-on CI merge gate. It complements CVE/SCA scanners rather than replacing them.",
+      "description": "Stowscan is an offline software supply-chain integrity scanner. It catches the attacks that have no CVE: attackers publish typosquats one keystroke from famous names and wait for a mistyped install; they exploit dependency confusion by registering your internal package names on public registries so resolvers fetch their code instead of yours; and they hide install-hook malware — code that runs the moment a package is installed, before you ever import it — behind obfuscation and tampered lockfiles. Stowscan detects all of these across npm, PyPI, Go and Cargo. Version 0.2 adds known-malware data (52,000 names), files that run code when a project is opened, a pull-request diff mode, package checks before install, and an MCP server so coding agents can vet a name first. Published on PyPI as `stowscan` (v0.2.0), with a GitHub Action, a documentation site and a citable Zenodo DOI. The project was called Stowaway until v0.2.0.",
+      "overview": "Stowscan is fully offline (zero network I/O at scan time), fully static (scanned code is never executed), and deterministic (same input → byte-identical output). A single pass walks the tree with size caps (a scanned project cannot use its .gitignore to hide files), hands each ecosystem's manifests/lockfiles/install-hooks to its parser, runs all nine rule families over the resulting ScanContext, folds findings into per-package priorities via a transparent risk model, and emits JSON, self-contained HTML, and SARIF 2.1.0 with a --fail-on CI merge gate. It complements CVE/SCA scanners rather than replacing them.",
       "problem": "Classic vulnerability scanners match known CVEs — but the fastest-growing supply-chain attacks have no CVE at all. A typosquat, a confused internal dependency, or a malicious postinstall hook is a brand-new package doing exactly what its author intended; there is nothing in a vulnerability database to match. These attacks succeed at install time, before any code review or import, and they are invisible to tools built around a CVE feed.",
       "motivation": [
         "Install-time is the critical window: a malicious postinstall/preinstall hook runs the moment a package is installed, harvesting environment secrets or dropping a payload before a developer ever imports or reviews the code.",
         "Dependency confusion and typosquatting are name-level attacks — they don't exploit a bug, they exploit a resolver's behavior or a human's typo — so detecting them needs name-similarity and namespace reasoning, not a CVE lookup.",
-        "A security tool that itself phones home or drags in a dependency tree is a liability, so Stowaway is standard-library only, offline, and its own test fixtures are provably inert (enforced by an automated guard)."
+        "A security tool that itself phones home or drags in a dependency tree is a liability, so Stowscan is standard-library only, offline, and its own test fixtures are provably inert (enforced by an automated guard)."
       ],
       "keyMetrics": [
         {
@@ -2062,12 +2305,12 @@
         }
       ],
       "approach": {
-        "description": "Stowaway runs nine rule families over a normalized ScanContext, resolves combination escalations first (the classic exfiltration shape), then corroborates independent signals into per-package priorities via a transparent, printed formula. Every finding carries a confidence because heuristics are probabilistic — and Stowaway says so.",
+        "description": "Stowscan runs nine rule families over a normalized ScanContext, resolves combination escalations first (the classic exfiltration shape), then corroborates independent signals into per-package priorities via a transparent, printed formula. Every finding carries a confidence because heuristics are probabilistic — and Stowscan says so.",
         "steps": [
-          "Walk the tree (excluding vendored trees and .gitignore'd paths, with size caps) and hand each ecosystem's manifests, lockfiles, and install hooks to its parser.",
+          "Walk the tree (with size and path limits; a project's own .gitignore is not trusted unless you ask) and hand each ecosystem's manifests, lockfiles, and install hooks to its parser.",
           "R1 Typosquatting: Damerau-Levenshtein distance 1–2 (length-scaled), keyboard adjacency, homoglyphs, transpositions, plus structural transforms (prefix/suffix augmentation, token reordering, pluralization, delimiter changes, npm scope-strip), compared against a bundled popularity corpus.",
           "R2 Dependency confusion: internal-namespace names (--internal-prefix) resolvable from public registries, and mixed-registry lockfiles.",
-          "R3 Install-time behavior (B1–B7): network at install, env harvesting, credential-path access, obfuscation, payload drop (incl. decoded-payload magic-byte detection), and persistence — with pairwise combination escalation to CRITICAL.",
+          "R3 Install-time behavior (B1–B9): network at install, env harvesting, credential-path access, obfuscation, payload drop (incl. decoded-payload magic-byte detection), persistence, host reconnaissance, and known drop points — with pairwise combination escalation to CRITICAL.",
           "R4 Lockfile integrity + R5 structural signals: manifest↔lock drift, missing/downgraded integrity hashes, registry-URL anomalies, implausible version jumps, deep transitive chains; then fold into priorities and emit.",
           "R6 known malware, R7 files that run when a folder is opened, R8 dangerous GitHub workflow patterns, and R9 weakened install settings complete the rule set; `diff` mode reports only what a branch introduces."
         ]
@@ -2079,7 +2322,7 @@
         },
         {
           "name": "Rule families (R1–R9)",
-          "description": "Typosquatting, dependency confusion, install-time behavior (B1–B7), lockfile integrity, structural signals, known malware, runs-when-opened files, workflow mistakes, and install policy — each grounded in the detection literature (SpellBound, TypoGard, GuardDog, OSSGadget)."
+          "description": "Typosquatting, dependency confusion, install-time behavior (B1–B9), lockfile integrity, structural signals, known malware, runs-when-opened files, workflow mistakes, and install policy — each grounded in the detection literature (SpellBound, TypoGard, GuardDog, OSSGadget)."
         },
         {
           "name": "Risk model",
@@ -2109,7 +2352,7 @@
           "name": "Install-time combination escalation (R3)",
           "description": "The signal that matters most — because each half is often innocent but the pair is the classic exfiltration shape.",
           "steps": [
-            "Detect B1–B7 behaviors in install hooks: network at install, env harvesting, credential-path access, obfuscation, payload drop, persistence.",
+            "Detect B1–B9 behaviors in install hooks: network at install, env harvesting, credential-path access, obfuscation, payload drop, persistence.",
             "Decode base64 blobs and check magic bytes — a literal that decodes to an ELF/PE binary is flagged as a dropped payload.",
             "Escalate install-time network access PLUS environment harvesting in the same script straight to CRITICAL / P0, even though each alone is often benign telemetry or a native-module download."
           ]
@@ -2174,12 +2417,12 @@
         "figures": [
           {
             "src": "/projects/stowaway/terminal.svg",
-            "alt": "Stowaway terminal output tripping the P0 gate",
+            "alt": "Stowscan terminal output tripping the P0 gate",
             "caption": "A scan that trips the P0 gate: an install hook combining install-time network access with environment harvesting (escalated to CRITICAL), plus an internal name resolving from the public registry (dependency confusion)."
           },
           {
             "src": "/projects/stowaway/report-full.png",
-            "alt": "Stowaway full HTML report",
+            "alt": "Stowscan full HTML report",
             "caption": "The full HTML report: per-ecosystem breakdown, every finding with file:line evidence and an inert snippet, confidence marks, and a methodology + limitations footer."
           }
         ]
@@ -2196,16 +2439,16 @@
           "weakness": "Their strongest signals need network access, so they are heavier in an air-gapped gate"
         },
         {
-          "approach": "Stowaway",
+          "approach": "Stowscan",
           "strength": "Fully offline, deterministic, 4-ecosystem, measured on real malware, combination-escalation risk model",
           "weakness": "By design excludes network-only registry signals; determined obfuscation can evade static patterns"
         }
       ],
-      "comparativeConclusion": "Stowaway complements CVE/SCA scanners by covering the no-CVE attack classes they miss, and does it offline and deterministically so it drops cleanly into an air-gapped CI gate.",
+      "comparativeConclusion": "Stowscan complements CVE/SCA scanners by covering the no-CVE attack classes they miss, and does it offline and deterministically so it drops cleanly into an air-gapped CI gate.",
       "useCases": [
         {
           "title": "Air-gapped supply-chain gate",
-          "description": "Run in CI with --fail-on P0 in an environment with no network access — Stowaway needs none, and blocks typosquats, confusion, and install-hook malware at merge time."
+          "description": "Run in CI with --fail-on P0 in an environment with no network access — Stowscan needs none, and blocks typosquats, confusion, and install-hook malware at merge time."
         },
         {
           "title": "Dependency-confusion defense",
@@ -2234,13 +2477,13 @@
       ],
       "knownLimitations": [
         "Offline by design: registry-metadata signals (maintainer changes, publish timestamps, download counts) are out of scope — GuardDog/Packj cover that layer.",
-        "Static by design: determined obfuscation can evade static patterns; Stowaway raises the cost of common shapes, it cannot see through everything.",
+        "Static by design: determined obfuscation can evade static patterns; Stowscan raises the cost of common shapes, it cannot see through everything.",
         "Heuristics produce false positives; every finding carries a confidence and low-confidence rows say 'verify', not 'block'.",
         "It reads code that runs at install, at Python start-up or on first import, not every file of a package. RubyGems, Maven and NuGet are detected but not covered.",
         "Not an SCA/CVE matcher, sandbox or license scanner: use it next to npm audit, pip-audit or OSV-Scanner."
       ],
       "roadmap": [
-        "Research manuscript in preparation: “Stowaway: Offline, Deterministic Static Detection of Software Supply-Chain Attacks Without Registry Metadata.”",
+        "Research manuscript in preparation: “Stowscan: Offline, Deterministic Static Detection of Software Supply-Chain Attacks Without Registry Metadata.”",
         "The same malware benchmark for other scanners, side by side.",
         "Reading the install scripts of Python packages from an existing environment.",
         "RubyGems, Maven and NuGet."
@@ -2255,13 +2498,51 @@
         "Offline / deterministic",
         "Model Context Protocol"
       ],
-      "githubUrl": "https://github.com/mk12002/Stowaway",
+      "githubUrl": "https://github.com/mk12002/stowscan",
       "liveUrl": "",
+      "installCommand": "pip install stowscan",
+      "links": [
+        {
+          "type": "docs",
+          "label": "Documentation",
+          "url": "https://mk12002.github.io/stowscan/"
+        },
+        {
+          "type": "pypi",
+          "label": "PyPI",
+          "url": "https://pypi.org/project/stowscan/"
+        },
+        {
+          "type": "proof",
+          "label": "Evidence on real malware",
+          "url": "https://github.com/mk12002/stowscan/blob/main/docs/EVIDENCE.md"
+        },
+        {
+          "type": "release",
+          "label": "v0.2.0 release",
+          "url": "https://github.com/mk12002/stowscan/releases/tag/v0.2.0"
+        },
+        {
+          "type": "doi",
+          "label": "DOI 10.5281/zenodo.25449494",
+          "url": "https://doi.org/10.5281/zenodo.25449494"
+        },
+        {
+          "type": "cite",
+          "label": "Cite v0.2.0",
+          "url": "https://doi.org/10.5281/zenodo.25449495"
+        },
+        {
+          "type": "archive",
+          "label": "Software Heritage archive",
+          "url": "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mk12002/stowscan"
+        }
+      ],
       "status": "active",
       "type": "security-scanner",
       "systemArchitectureDiagram": {
         "src": "/projects/stowaway/architecture.svg",
-        "alt": "Stowaway scan pipeline",
+        "alt": "Stowscan scan pipeline",
         "caption": "A single offline pass: walk the tree, hand each ecosystem's manifests/lockfiles/install-hooks to its parser, run all nine rule families over the ScanContext, fold findings into per-package priorities, and emit JSON/HTML/SARIF."
       },
       "datasetInfo": {
@@ -2324,7 +2605,7 @@
       },
       "qualitativeResultsFigure": {
         "src": "/projects/stowaway/report-hero.png",
-        "alt": "Stowaway self-contained HTML report",
+        "alt": "Stowscan self-contained HTML report",
         "caption": "The self-contained HTML report: an executive summary, a findings table with confidence visibly marked, a per-ecosystem breakdown, and full evidence with concrete remediation."
       },
       "engineeringRigor": [
@@ -2410,7 +2691,36 @@
           }
         },
         {
+          "title": "A lockfile change a review would miss",
+          "description": "A pull request swaps one download URL and changes no version. The diff mode compares the branch with its base and reports that the entry for `lodash` now installs a different package.",
+          "figures": [
+            {
+              "src": "/projects/stowaway/demo-diff.svg",
+              "alt": "stowscan diff reporting P0: the lockfile entry for lodash installs another package",
+              "caption": "`stowscan diff main --fail-on P1` fails the gate on a one-line lockfile change."
+            }
+          ]
+        },
+        {
+          "title": "A folder that runs code when you open it",
+          "description": "Editor tasks and coding-agent hooks can start a script as soon as a project is opened. Stowscan follows each one to the file it runs, and reads that file too.",
+          "figures": [
+            {
+              "src": "/projects/stowaway/demo-open.svg",
+              "alt": "Stowscan flagging a Claude Code hook and a VS Code task that start a script without asking",
+              "caption": "A harmless imitation: an agent hook and a VS Code task both start a script that reads every environment variable. Both are P0."
+            }
+          ]
+        },
+        {
           "title": "Real attacks it was run on",
+          "figures": [
+            {
+              "src": "/projects/stowaway/malware-nx.svg",
+              "alt": "Stowscan rating the malicious @nx/workspace 21.5.0 package P0",
+              "caption": "The real Nx package from August 2025, rated P0 for what its install script does. The known-malware rule (R6) is switched off."
+            }
+          ],
           "description": "All three are from the held-out half of the dataset, with the known-malware list switched off.",
           "table": {
             "columns": [

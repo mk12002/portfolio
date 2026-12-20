@@ -92,13 +92,13 @@ for (const post of posts) {
 }
 
 const pages = [
-  ['projects', 'Portfolio', 'Projects', 'Open-source security tooling, AI/ML systems and research.', ['Bastion', 'Hornwork', 'Lattice', 'Portcullis']],
+  ['projects', 'Portfolio', 'Projects', 'Open-source security tooling, AI/ML systems and research.', ['Permtrail', 'Hornwork', 'pqsift', 'Pipeward']],
   ['posts', 'Blog', 'Blog & Insights', 'Writing on AI security, supply chain, detection engineering and AppSec.', ['AI Security', 'Supply Chain', 'AppSec']],
   ['playground', 'Interactive', 'Security Playground', 'In-browser security tools: nothing you type leaves your browser.', ['Secrets', 'GitHub Actions', 'JWT', 'Prompt Injection']],
-  ['demos', 'Interactive', 'Try the Scanners', 'Run Bastion and Stowaway live in your browser.', ['Kubernetes RBAC', 'Typosquats', 'Client-side']],
-  ['case-study', 'Case Study', "argo-cd's Controller Can Reach cluster-admin", 'How Bastion found the escalation paths in a public Helm chart.', ['Kubernetes', 'RBAC', 'Attack Paths']],
+  ['demos', 'Interactive', 'Try the Scanners', 'Run Permtrail and Stowscan live in your browser.', ['Kubernetes RBAC', 'Typosquats', 'Client-side']],
+  ['case-study', 'Case Study', "argo-cd's Controller Can Reach cluster-admin", 'How Permtrail found the escalation paths in a public Helm chart.', ['Kubernetes', 'RBAC', 'Attack Paths']],
   ['ctf', 'Challenge', 'Mini CTF', 'Three small capture-the-flag challenges.', ['Encoding', 'XOR', 'Client-side']],
-  ['resume', 'Résumé', 'Mohit Kumar', 'Security Engineer: AI for Security and Security for AI.', ['VAPT', 'SOC', 'Detection Engineering', 'AI Security']],
+  ['resume', 'Résumé', 'Mohit Kumar', 'Security Engineer: security automation and AI for Security.', ['Security Automation', 'AI for Security', 'Detection Engineering', 'VAPT']],
   ['experiences', 'Career', 'Experience', 'Security engineering at ITC Infotech and research internships.', ['ITC Infotech', 'Samsung PRISM', 'Research']],
   ['publications', 'Research', 'Publications', 'Peer-reviewed work in medical imaging, legal AI and computer vision.', ['Scientific Reports', 'IEEE', 'CINS 2026']],
   ['certificates', 'Credentials', 'Certifications', 'Security, cloud and machine-learning certifications.', ['Microsoft Azure', 'IBM', 'Oracle']],

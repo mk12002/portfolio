@@ -35,13 +35,13 @@ function ProjectCard({ project, i }) {
       key={project.slug}
       glowColor={categoryColors[project.category] || 'mixed'}
       delay={i * 0.1}
-      className="flex flex-col h-full"
+      className="group flex flex-col h-full focus-within:ring-2 focus-within:ring-vision/60"
+      contentClassName="flex flex-1 flex-col"
     >
-      <Link to={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true"
-        className="block -mx-1 -mt-1 mb-4 aspect-[16/9] rounded-lg overflow-hidden border border-white/10 bg-[#0b0f17]">
+      <div className="-mx-1 -mt-1 mb-4 aspect-[16/9] rounded-lg overflow-hidden border border-white/10 bg-[#0b0f17]">
         <img src={encodeURI(thumb.src)} alt="" loading="lazy" decoding="async"
-          className={`w-full h-full transition-transform duration-300 hover:scale-[1.03] ${thumb.diagram ? 'object-contain p-2 bg-white/[0.97]' : 'object-cover'}`} />
-      </Link>
+          className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.03] ${thumb.diagram ? 'object-contain p-2 bg-white/[0.97]' : 'object-cover'}`} />
+      </div>
       <div className="flex items-start justify-between mb-4">
         <span className={`px-3 py-1 rounded-full text-xs font-medium bg-${categoryColors[project.category] || 'reasoning'}/20 text-${categoryColors[project.category] || 'reasoning'}`}>
           {project.category}
@@ -53,7 +53,15 @@ function ProjectCard({ project, i }) {
         )}
       </div>
 
-      <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
+      <h3 className="text-xl font-semibold mb-2">
+        {/* Stretched link: the ::after covers the whole card (-inset-6 spans GlowCard's p-6). */}
+        <Link
+          to={`/projects/${project.slug}`}
+          className="focus:outline-none after:absolute after:-inset-6 after:rounded-xl after:content-['']"
+        >
+          {project.title}
+        </Link>
+      </h3>
       <p className="text-gray-400 text-sm mb-3">{project.tagline}</p>
 
       {project.metric && (
@@ -74,22 +82,19 @@ function ProjectCard({ project, i }) {
       </div>
 
       <div className="mt-auto flex items-center justify-between">
-        <Link
-          to={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-2 text-vision hover:text-white transition-colors"
-        >
+        <span aria-hidden="true" className="inline-flex items-center gap-2 text-vision group-hover:text-white transition-colors">
           View Details <FaArrowRight />
-        </Link>
+        </span>
         {project.githubUrl && (
           <motion.a
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-white"
+            className="relative z-10 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-white"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            onClick={(e) => e.stopPropagation()}
             title="View on GitHub"
+            aria-label={`${project.title} on GitHub`}
           >
             <FaGithub size={20} />
           </motion.a>
@@ -99,11 +104,11 @@ function ProjectCard({ project, i }) {
             href={project.articleUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-white"
+            className="relative z-10 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-white"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            onClick={(e) => e.stopPropagation()}
             title="Read Article"
+            aria-label={`Read the article about ${project.title}`}
           >
             <FaNewspaper size={19} />
           </motion.a>
@@ -173,8 +178,8 @@ export default function Projects() {
     <>
       <SEO
         title="Projects | Mohit Kumar - Cybersecurity & AI/ML Projects Portfolio"
-        description="Explore security tooling and AI/ML projects: Hornwork (agentic-AI supply-chain scanner), Lattice (post-quantum readiness), Portcullis (CI/CD security), Stowaway (supply-chain integrity), Schema-Grounded NL→KQL for SIEM, Agentic Email Security, and HybEx-Law (98.5% F1). Python, PyTorch, SARIF, CycloneDX."
-        keywords="Cybersecurity Projects, AI Security Projects, AI Supply Chain, Post-Quantum Cryptography, CI/CD Security, Supply-Chain Security, SIEM, KQL, VAPT Tools, Multi-Agent Systems, Hornwork, Lattice, Portcullis, Stowaway"
+        description="Explore security tooling and AI/ML projects: Hornwork (agentic-AI supply-chain scanner), pqsift (post-quantum readiness), Pipeward (CI/CD security), Stowscan (supply-chain integrity), Schema-Grounded NL→KQL for SIEM, Agentic Email Security, and HybEx-Law (98.5% F1). Python, PyTorch, SARIF, CycloneDX."
+        keywords="Cybersecurity Projects, AI Security Projects, AI Supply Chain, Post-Quantum Cryptography, CI/CD Security, Supply-Chain Security, SIEM, KQL, VAPT Tools, Multi-Agent Systems, Hornwork, pqsift, Pipeward, Stowscan"
         pathname="/projects"
       />
       <div className="min-h-screen pt-24 pb-20">
@@ -202,11 +207,11 @@ export default function Projects() {
               <div className="flex-1">
                 <h2 className="text-lg font-bold mb-1">🛡️ The <span className="gradient-text">Security Tooling Suite</span></h2>
                 <p className="text-sm text-gray-400">
-                  Five open-source scanners — <span className="text-gray-200">Bastion</span>, <span className="text-gray-200">Hornwork</span>, <span className="text-gray-200">Lattice</span>, <span className="text-gray-200">Portcullis</span>, and <span className="text-gray-200">Stowaway</span> — that share one design DNA: offline, deterministic, SARIF output, <span className="font-mono text-xs">--fail-on</span> CI gates, and defensive-only. 1,350+ tests, 0–1 runtime deps.
+                  Five open-source scanners — <span className="text-gray-200">Permtrail</span>, <span className="text-gray-200">Hornwork</span>, <span className="text-gray-200">pqsift</span>, <span className="text-gray-200">Pipeward</span>, and <span className="text-gray-200">Stowscan</span> — that share one design DNA: offline, deterministic, SARIF output, <span className="font-mono text-xs">--fail-on</span> CI gates, and defensive-only. 3,600+ tests, 0–1 runtime deps, all five on PyPI.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 sm:justify-end">
-                {[['bastion', 'Bastion'], ['bulwark', 'Hornwork'], ['lattice', 'Lattice'], ['portcullis', 'Portcullis'], ['stowaway', 'Stowaway']].map(([slug, name]) => (
+                {[['bastion', 'Permtrail'], ['bulwark', 'Hornwork'], ['lattice', 'pqsift'], ['portcullis', 'Pipeward'], ['stowaway', 'Stowscan']].map(([slug, name]) => (
                   <Link
                     key={slug}
                     to={`/projects/${slug}`}
