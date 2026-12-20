@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { FaArrowRight, FaClock, FaCalendar, FaLink, FaTrophy, FaGlobe, FaDev, FaRss } from 'react-icons/fa'
+import { FaArrowRight, FaClock, FaCalendar, FaLink, FaTrophy, FaGlobe, FaDev } from 'react-icons/fa'
 import { SiHashnode } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import SEO from '../components/SEO'
@@ -64,12 +64,6 @@ export default function Posts() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:border-vision/40 transition-colors"
               >
                 <SiHashnode size={15} /> Follow on Hashnode
-              </a>
-              <a
-                href="/rss.xml"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:border-vision/40 transition-colors"
-              >
-                <FaRss size={14} /> RSS
               </a>
             </div>
           </motion.div>

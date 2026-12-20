@@ -157,6 +157,7 @@ for (const p of projects) {
     body: `<h1>${esc(p.title)}</h1>${P([p.tagline, p.description, p.overview])}
       ${metrics.length ? `<h2>Key metrics</h2>${li(metrics)}` : ''}
       ${rigor.length ? `<h2>Engineering rigor</h2>${li(rigor)}` : ''}
+      ${(p.deepDive || []).map((b) => `<h2>${esc(b.title)}</h2>${b.description ? `<p>${esc(b.description)}</p>` : ''}${b.items ? li(b.items.map(esc)) : ''}${b.table ? li(b.table.rows.map((r) => esc(r.join(' — ')))) : ''}`).join('')}
       ${p.techStack ? `<h2>Tech stack</h2><p>${esc((p.techStack || []).join(', '))}</p>` : ''}
       ${roadmap.length ? `<h2>Roadmap</h2>${li(roadmap)}` : ''}
       ${p.installCommand ? `<p>Install: <code>${esc(p.installCommand)}</code></p>` : ''}

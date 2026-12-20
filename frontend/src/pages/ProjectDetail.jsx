@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight } from 'react-icons/fa'
 import { SiPypi } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
+import DeepDive from '../components/DeepDive'
 import TableBlock from '../components/TableBlock'
 import SEO from '../components/SEO'
 import { useProjects } from '../hooks/useApi'
@@ -1351,6 +1352,8 @@ export default function ProjectDetail() {
                   )}
                 </section>
               )}
+
+              <DeepDive blocks={project.deepDive} />
 
               {/* Use Cases */}
               {project.useCases && (
