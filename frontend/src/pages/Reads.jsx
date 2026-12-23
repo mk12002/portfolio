@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { FaBook, FaFileAlt, FaExternalLinkAlt, FaBookOpen, FaFilter } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
-import { useReads } from '../hooks/useApi'
+import data from '../data/readsContent.json'
 
 function BookCard({ book, index }) {
   if (!book) return null
@@ -99,7 +99,6 @@ function PaperCard({ paper, index }) {
 }
 
 export default function Reads() {
-  const { data, loading, error } = useReads()
   const [activeTab, setActiveTab] = useState('books')
   const [selectedCategory, setSelectedCategory] = useState('All')
 
@@ -122,18 +121,6 @@ export default function Reads() {
     if (selectedCategory === 'All') return books
     return books.filter(book => book?.category === selectedCategory)
   }, [books, selectedCategory])
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <motion.div
-          className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        />
-      </div>
-    )
-  }
 
   if (error) {
     return (
@@ -186,7 +173,7 @@ export default function Reads() {
               }}
               className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
                 activeTab === tab.id
-                  ? 'bg-gradient-to-r from-vision to-reasoning text-white'
+                  ? 'bg-gradient-to-r from-vision to-reasoning text-primary'
                   : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
               }`}
               whileHover={{ scale: 1.05 }}

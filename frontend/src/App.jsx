@@ -1,22 +1,19 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { ToastContainer } from 'react-toastify'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { IconContext } from 'react-icons'
 import { Analytics } from '@vercel/analytics/react'
-import 'react-toastify/dist/ReactToastify.css'
 
 import { ThemeProvider } from './contexts/ThemeContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ParticleBackground from './components/ParticleBackground'
-import LoadingScreen from './components/LoadingScreen'
-import Terminal from './components/Terminal'
-import CommandPalette from './components/CommandPalette'
+import KeyboardTools from './components/KeyboardTools'
 import ScrollToTop from './components/ScrollToTop'
-import { useProfile } from './hooks/useApi'
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home'))
+const About = lazy(() => import('./pages/About'))
 const Resume = lazy(() => import('./pages/Resume'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Playground = lazy(() => import('./pages/Playground'))
@@ -50,39 +47,20 @@ function PageTransition({ children }) {
   )
 }
 
+const iconContext = { attr: { 'aria-hidden': true } }
+
 function App() {
-  const [isLoading, setIsLoading] = useState(true)
-  const { loading: profileLoading } = useProfile()
   const location = useLocation()
-
-  useEffect(() => {
-    // Show loading until profile data resolves AND minimum 800ms elapsed
-    const minTimer = new Promise(resolve => setTimeout(resolve, 800))
-    const dataReady = new Promise(resolve => {
-      if (!profileLoading) {
-        resolve()
-      }
-    })
-
-    Promise.all([minTimer, dataReady]).then(() => setIsLoading(false))
-  }, [profileLoading])
-
-  // Also dismiss loading if profile finishes after min timer
-  useEffect(() => {
-    if (!profileLoading) {
-      const timer = setTimeout(() => setIsLoading(false), 100)
-      return () => clearTimeout(timer)
-    }
-  }, [profileLoading])
 
   return (
     <ThemeProvider>
+    <MotionConfig reducedMotion="user">
+    {/* Icons are decoration; their links and buttons carry the label. */}
+    <IconContext.Provider value={iconContext}>
       <div className="min-h-screen bg-primary text-white relative">
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <LoadingScreen isLoading={isLoading} />
         <ParticleBackground />
-        <Terminal />
-        <CommandPalette />
+        <KeyboardTools />
         <ScrollToTop />
         <Navbar />
         <main id="main-content" className="relative z-10">
@@ -91,9 +69,10 @@ function App() {
               <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
             </div>
           }>
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+                <Route path="/about" element={<PageTransition><About /></PageTransition>} />
                 <Route path="/resume" element={<PageTransition><Resume /></PageTransition>} />
                 <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
                 <Route path="/playground" element={<PageTransition><Playground /></PageTransition>} />
@@ -102,6 +81,7 @@ function App() {
                 <Route path="/projects/security-tools" element={<PageTransition><SecurityTools /></PageTransition>} />
                 <Route path="/projects/agentic-email-security" element={<PageTransition><EmailSecurity /></PageTransition>} />
                 <Route path="/projects/tara-email-security" element={<Navigate to="/projects/agentic-email-security" replace />} />
+                <Route path="/projects/machine-consciousness" element={<Navigate to="/projects" replace />} />
                 <Route path="/projects/:slug" element={<PageTransition><ProjectDetail /></PageTransition>} />
                 <Route path="/posts" element={<PageTransition><Posts /></PageTransition>} />
                 <Route path="/posts/:slug" element={<PageTransition><PostDetail /></PageTransition>} />
@@ -128,14 +108,10 @@ function App() {
           </Suspense>
         </main>
         <Footer />
-        <ToastContainer
-          position="bottom-right"
-          autoClose={3000}
-          theme="dark"
-          toastStyle={{ backgroundColor: '#0b1020', border: '1px solid rgba(16, 185, 129, 0.3)' }}
-        />
         <Analytics />
       </div>
+    </IconContext.Provider>
+    </MotionConfig>
     </ThemeProvider>
   )
 }

@@ -14,6 +14,7 @@ const routes = [
   ['/projects', 'Hornwork'],
   ['/demos', 'typosquat'],
   ['/case-study', 'cluster-admin'],
+  ['/about', 'Speaking'],
   ['/projects/bastion', 'cluster-admin'],
   ['/projects/lattice', 'post-quantum'],
   ['/posts', 'Excessive Agency'],
@@ -55,6 +56,21 @@ for (const [path, needle] of routes) {
   if (!twOk) bad.push(`twitter:url=${twUrl || '∅'}`)
   if (!hasBody) bad.push(`missing body text "${needle}"`)
   console.log(`${ok ? '✓' : '✗'} ${path}${ok ? '' : '  — ' + bad.join(', ')}`)
+}
+
+// Unknown addresses must return our own 404 page, with a real 404 status.
+{
+  const res = await fetch(`${SITE}/this-page-does-not-exist`)
+  const ok = res.status === 404 && (await res.text()).includes('Page not found | Mohit Kumar')
+  if (!ok) failed++
+  console.log(`${ok ? '✓' : '✗'} custom 404 page (status ${res.status})`)
+}
+{
+  const res = await fetch(`${SITE}/.well-known/security.txt`)
+  const expires = Date.parse(((await res.text()).match(/^Expires: (.+)$/m) || [])[1])
+  const ok = res.ok && expires > Date.now()
+  if (!ok) failed++
+  console.log(`${ok ? '✓' : '✗'} security.txt is served and not expired`)
 }
 
 // Security headers — assert the hardening actually reaches the browser.

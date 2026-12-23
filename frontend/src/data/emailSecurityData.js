@@ -3,9 +3,9 @@ export const heroData = {
   subtitle: "A production-grade cybersecurity platform neutralizing advanced, polymorphic email threats via a highly distributed multi-agent AI architecture.",
   stats: [
     { label: "AI Agents", value: "7" },
-    { label: "Memory Constraint", value: "30GB" },
-    { label: "Explainability", value: "XAI / LLM" },
-    { label: "Orchestration", value: "LangGraph" }
+    { label: "Detection Accuracy", value: "~96–97%" },
+    { label: "False Positives", value: "~1.3%" },
+    { label: "Triage, From ~30 Min", value: "Seconds" }
   ],
   interviewSummary: "I designed an Agentic Email Security System to neutralize zero-day phishing, credential harvesting, and malware without human intervention. Instead of a monolithic engine, it uses 7 specialized AI agents orchestrated by LangGraph, functioning flawlessly within strict 30GB enterprise RAM limits using asynchronous event-driven queues (RabbitMQ)."
 };

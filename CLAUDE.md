@@ -1,31 +1,38 @@
 # CLAUDE.md
 
 Guidance for working in this repo. It's the personal portfolio of Mohit Kumar
-(Security Engineer) — a React SPA deployed on Vercel, with an optional Spring
-Boot backend. The site is the product; treat accuracy and security as first-class.
+(Security Engineer) — a static React SPA deployed on Vercel. The site is the product; treat accuracy and security as first-class.
 
 ## Architecture
 
 - **Frontend** (`frontend/`) — React 19 + Vite 7 + Tailwind + Framer Motion +
   React Router 7, deployed to Vercel. This is the live site.
-- **Backend** (`backend/`) — Spring Boot 3.2 (Java 17), **optional**. It serves the
-  same JSON the frontend already bundles as fallback, so the site runs fully
-  without it. It is not required for local dev or production.
+- **No backend.** The optional Spring Boot one was retired in December 2026 (it is in
+  git history). Any `backend/` folder on disk holds only ignored local files.
 
 ## Content data flow (important)
 
-- Source of truth: `backend/src/main/resources/content/*.json`.
-- `frontend/scripts/sync-content.mjs` (runs on **prebuild**) copies those to
-  `frontend/src/data/*Content.json`. **Edit the backend copy, then let the build
-  sync** — or edit both. `frontend/src/hooks/useApi.js` tries the backend, then
-  falls back to the bundled JSON.
-- **Blog posts** live only in `frontend/src/data/postsData.js` (not backend-synced).
+- Source of truth: `frontend/src/data/*Content.json`. Edit those directly.
+- `frontend/scripts/split-projects.mjs` (runs before `dev` and `build`) splits
+  `projectsContent.json` into `src/data/generated/` (git-ignored): a light index for
+  lists and one file per project. Never edit the generated files.
+- A project's optional `summary` ({problem, result, figure}) is what visitors see
+  first; everything else sits behind "Read the full technical write-up".
+- New routes need an entry in `PAGE_FILES` in `prerender.mjs` and a rewrite in
+  `vercel.json`. Unknown addresses get `dist/404.html`.
+- `public/.well-known/security.txt` expires on 2027-12-01; renew the date yearly.
+- Brand mark: `public/brand/`. After changing it, run `scripts/generate-icons.mjs`
+  and `scripts/generate-cards.mjs`.
+- **Blog posts** live only in `frontend/src/data/postsData.js`.
   Internal posts have `content`; external posts have `url` (hosted on dev.to).
 
 ## Commands (run in `frontend/`)
 
 - `npm run dev` — local dev server.
-- `npm run build` — **prebuild** syncs content → **build** → **postbuild** prerenders.
+- `npm run build` — **prebuild** splits project data → **build** → **postbuild** prerenders.
+- `npm run check` — opens every built page in a browser (desktop + phone, dark +
+  light) and fails on script errors, broken images, sideways scroll or WCAG A/AA
+  problems. Run it after a build; GitHub Actions runs it too.
 - `npm run verify:prod` — checks the **live** URL: every route serves per-route
   canonical + og:url + real body, and all 6 security headers are present. Exits
   non-zero on failure. Run it after every production deploy.
@@ -55,8 +62,6 @@ Boot backend. The site is the product; treat accuracy and security as first-clas
   `VITE_WEB3FORMS_KEY`). Never commit `.env*`. No PII beyond intentional contact
   info (email/city) — the résumé phone number was deliberately removed from the
   bundled data.
-- Backend CORS is pinned to the exact prod origin with credentials off; keep it
-  that way.
 
 ## Conventions
 

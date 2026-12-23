@@ -5,16 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5000",
-    "sync-content": "node scripts/sync-content.mjs",
-    "prebuild": "node scripts/sync-content.mjs",
+    "predev": "node scripts/split-projects.mjs",
+    "prebuild": "node scripts/split-projects.mjs",
     "build": "vite build",
     "postbuild": "node scripts/prerender.mjs",
+    "check": "node scripts/check-site.mjs",
     "verify:prod": "node scripts/verify-deploy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
-    "axios": "^1.13.2",
     "framer-motion": "^12.23.26",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
@@ -28,6 +28,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.2",
     "autoprefixer": "^10.4.22",
+    "axe-core": "^4.14.1",
     "playwright": "^1.61.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.0",

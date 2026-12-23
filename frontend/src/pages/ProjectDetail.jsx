@@ -1,21 +1,49 @@
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { FaArrowLeft, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight, FaDocker, FaArchive, FaFileAlt, FaBullseye } from 'react-icons/fa'
+import { FaArrowLeft, FaChevronDown, FaCode, FaChartLine, FaLightbulb, FaCogs, FaGithub, FaExternalLinkAlt, FaBookOpen, FaShieldAlt, FaTag, FaQuoteRight, FaDocker, FaArchive, FaFileAlt, FaBullseye } from 'react-icons/fa'
 import { SiPypi } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
 import DeepDive from '../components/DeepDive'
 import TableBlock from '../components/TableBlock'
 import SEO from '../components/SEO'
-import { useProjects } from '../hooks/useApi'
 
 // Icons for the extra per-project links (docs, package, DOI…) in projects.json.
 const LINK_ICONS = { docs: FaBookOpen, pypi: SiPypi, proof: FaShieldAlt, release: FaTag, doi: FaQuoteRight, cite: FaQuoteRight, docker: FaDocker, archive: FaArchive, report: FaFileAlt, accuracy: FaBullseye }
 
+// One file per project, so opening a project downloads only that project.
+const loaders = import.meta.glob('../data/generated/projects/*.json')
+const loaderFor = (slug) => loaders[`../data/generated/projects/${slug}.json`]
+
+// The links most visitors want; the rest sit with the full write-up.
+const MAIN_LINKS = ['docs', 'proof']
+const isMainLink = (link) => MAIN_LINKS.includes(link.type) || (link.type === 'pypi' && link.label === 'PyPI')
+
+// First sentences of a longer text, for projects without a hand-written summary.
+const lead = (text, max = 320) => {
+  if (typeof text !== 'string') return ''
+  const out = text.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [text]
+  let s = ''
+  for (const part of out) { if (s && (s + part).length > max) break; s += part }
+  return s.trim()
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams()
-  const { data, loading } = useProjects()
+  const [project, setProject] = useState(null)
+  const [loading, setLoading] = useState(() => !!loaderFor(slug))
+  const [showFull, setShowFull] = useState(() => window.location.hash === '#full')
 
-  const project = data?.projects?.find(p => p.slug === slug)
+  useEffect(() => {
+    const load = loaderFor(slug)
+    if (!load) return
+    let active = true
+    load()
+      .then((m) => { if (active) setProject(m.default) })
+      .catch(() => {}) // falls through to "not found" with a way back
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [slug])
 
   if (loading) {
     return (
@@ -35,6 +63,10 @@ export default function ProjectDetail() {
       </div>
     )
   }
+
+  const mainLinks = (project.links || []).filter((l) => isMainLink(l))
+  const otherLinks = (project.links || []).filter((l) => !isMainLink(l))
+  const summary = project.summary || { problem: lead(project.problem || project.description), result: lead(typeof project.results === 'string' ? project.results : project.results?.description) }
 
   const rawDesc = project.tagline || project.description || `${project.title} — a project by Mohit Kumar.`
   const metaDesc = rawDesc.length > 200 ? `${rawDesc.slice(0, 197)}…` : rawDesc
@@ -131,14 +163,14 @@ export default function ProjectDetail() {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-vision to-reasoning rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-vision to-reasoning text-primary rounded-lg hover:opacity-90 transition-opacity"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
                   <FaExternalLinkAlt /> Live Demo
                 </motion.a>
               )}
-              {(project.links || []).map((link) => {
+              {mainLinks.map((link) => {
                 const Icon = LINK_ICONS[link.type] || FaExternalLinkAlt
                 return (
                   <a
@@ -154,7 +186,7 @@ export default function ProjectDetail() {
               })}
             </div>
             {project.installCommand && (
-              <pre className="mt-4 inline-block max-w-full overflow-x-auto px-4 py-2 bg-[#0d1117] text-emerald-300 border border-white/10 rounded-lg font-mono text-sm">$ {project.installCommand}</pre>
+              <pre tabIndex={0} className="mt-4 inline-block max-w-full overflow-x-auto px-4 py-2 bg-[#0d1117] text-emerald-300 border border-white/10 rounded-lg font-mono text-sm">$ {project.installCommand}</pre>
             )}
 
             {Array.isArray(project.toolLinks) && project.toolLinks.length > 0 && (
@@ -212,15 +244,52 @@ export default function ProjectDetail() {
             )}
           </div>
 
-          {project.metric && (
-            <GlowCard glowColor="vision" className="mb-8">
-              <div className="text-center">
-                <div className="text-3xl font-bold gradient-text mb-2">{project.metric}</div>
-                {project.precision && (
-                  <div className="text-lg text-gray-400">Precision: {project.precision}</div>
-                )}
+          <section aria-label="Summary" className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
+            {project.metric && <p className="text-xl md:text-2xl font-bold gradient-text mb-6">{project.metric}</p>}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-lg font-semibold mb-2 flex items-center gap-2"><FaLightbulb className="text-audio" /> The problem</h2>
+                <p className="text-gray-300 leading-relaxed">{summary.problem}</p>
               </div>
-            </GlowCard>
+              {summary.result && (
+                <div>
+                  <h2 className="text-lg font-semibold mb-2 flex items-center gap-2"><FaChartLine className="text-vision" /> The result</h2>
+                  <p className="text-gray-300 leading-relaxed">{summary.result}</p>
+                </div>
+              )}
+            </div>
+            {summary.figure && (
+              <figure className="mt-6">
+                <img src={summary.figure.src} alt={summary.figure.alt || ''} className="w-full max-h-[460px] object-contain object-top rounded-lg border border-white/10 bg-[#0d1117]" />
+                {summary.figure.caption && <figcaption className="text-sm text-gray-400 mt-3">{summary.figure.caption}</figcaption>}
+              </figure>
+            )}
+          </section>
+
+          <button
+            type="button"
+            onClick={() => setShowFull((v) => !v)}
+            aria-expanded={showFull}
+            aria-controls="full"
+            className="w-full mb-8 flex items-center justify-center gap-3 px-6 py-4 rounded-xl border border-vision/40 bg-vision/10 font-semibold hover:bg-vision/20 transition-colors"
+          >
+            {showFull ? 'Hide the full technical write-up' : 'Read the full technical write-up'}
+            <FaChevronDown className={`transition-transform ${showFull ? 'rotate-180' : ''}`} />
+          </button>
+
+          <div id="full">
+          {showFull && (<>
+          {otherLinks.length > 0 && (
+            <ul className="mb-8 flex flex-wrap gap-3" aria-label="More links">
+              {otherLinks.map((link) => {
+                const Icon = LINK_ICONS[link.type] || FaExternalLinkAlt
+                return (
+                  <li key={link.url}>
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-3 py-2 text-sm bg-white/5 hover:bg-white/10 border border-white/20 rounded-lg transition-all"><Icon /> {link.label}</a>
+                  </li>
+                )
+              })}
+            </ul>
           )}
 
           {Array.isArray(project.engineeringRigor) && project.engineeringRigor.length > 0 && (
@@ -486,7 +555,7 @@ export default function ProjectDetail() {
                       {project.architectureDescription}
                     </p>
                   )}
-                  <div className="p-6 bg-dark-900/50 rounded-lg font-mono text-sm text-gray-300 overflow-x-auto border border-white/10 mb-6">
+                  <div tabIndex={0} className="p-6 bg-dark-900/50 rounded-lg font-mono text-sm text-gray-300 overflow-x-auto border border-white/10 mb-6">
                     {Array.isArray(project.architecture) ? (
                       <div className="space-y-4">
                         {project.architecture.map((tier, i) => (
@@ -855,7 +924,7 @@ export default function ProjectDetail() {
                       <h4 className="text-lg font-semibold text-green-400 mb-4">
                         {project.harGcnnResultsTable.label}
                       </h4>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-green-500/30">
@@ -885,7 +954,7 @@ export default function ProjectDetail() {
                       <h4 className="text-lg font-semibold text-cyan-400 mb-4">
                         {project.cnnLstmComparisonTable.label}
                       </h4>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-cyan-500/30">
@@ -917,7 +986,7 @@ export default function ProjectDetail() {
                       <h4 className="text-lg font-semibold text-purple-400 mb-4">
                         {project.allModelsComparisonTable.label}
                       </h4>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-purple-500/30">
@@ -1003,7 +1072,7 @@ export default function ProjectDetail() {
                       <p className="text-sm text-gray-400 italic mb-4">
                         {project.performanceMetrics.evaluationTable.caption}
                       </p>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse">
                           <thead>
                             <tr className="border-b border-cyan-500/30">
@@ -1032,7 +1101,7 @@ export default function ProjectDetail() {
                       <h4 className="text-lg font-semibold text-cyan-400 mb-4">
                         Performance Metrics
                       </h4>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-cyan-500/30">
@@ -1063,7 +1132,7 @@ export default function ProjectDetail() {
                       <p className="text-sm text-gray-400 italic mb-4">
                         {project.performanceMetrics.cnnLstmComparisonTable.caption}
                       </p>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-cyan-500/30">
@@ -1098,7 +1167,7 @@ export default function ProjectDetail() {
                       <p className="text-sm text-gray-400 italic mb-4">
                         {project.performanceMetrics.allModelsComparisonTable.caption}
                       </p>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-purple-500/30">
@@ -1163,7 +1232,7 @@ export default function ProjectDetail() {
                       <p className="text-sm text-gray-400 italic mb-4">
                         {project.comparisonTable.caption}
                       </p>
-                      <div className="overflow-x-auto">
+                      <div tabIndex={0} className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-green-500/30">
@@ -1196,7 +1265,7 @@ export default function ProjectDetail() {
                     <h4 className="text-lg font-semibold text-purple-400 mb-4">
                       Comparative Analysis
                     </h4>
-                    <div className="overflow-x-auto">
+                    <div tabIndex={0} className="overflow-x-auto">
                       {Array.isArray(project.comparativeAnalysis) && project.comparativeAnalysis.length > 0 && (
                         project.comparativeAnalysis[0].feature ? (
                           // Multi-column comparison table (machine-consciousness style)
@@ -1309,7 +1378,7 @@ export default function ProjectDetail() {
                         {project.ablationTable.caption}
                       </p>
                       {project.ablationTable.rows ? (
-                        <div className="overflow-x-auto">
+                        <div tabIndex={0} className="overflow-x-auto">
                           <table className="w-full border-collapse">
                             <thead>
                               <tr className="border-b border-purple-500/30">
@@ -1424,6 +1493,8 @@ export default function ProjectDetail() {
               )}
             </article>
           </GlowCard>
+          </>)}
+          </div>
 
           <div className="space-y-8">
 

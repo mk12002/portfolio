@@ -1,0 +1,4 @@
+Contact: mailto:mohit.kr1103@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://mohitkumar-mu.vercel.app/.well-known/security.txt

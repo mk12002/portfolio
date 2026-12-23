@@ -16,9 +16,9 @@ const mdComponents = {
   a: ({ href, children }) => {
     const internal = href?.startsWith('/')
     return internal ? (
-      <Link to={href} className="text-accent hover:underline">{children}</Link>
+      <Link to={href} className="text-accent underline underline-offset-2">{children}</Link>
     ) : (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{children}</a>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">{children}</a>
     )
   },
   blockquote: ({ children }) => (
@@ -28,7 +28,7 @@ const mdComponents = {
     inline ? (
       <code className="px-1.5 py-0.5 rounded bg-white/10 text-accent font-mono text-[0.85em]">{children}</code>
     ) : (
-      <code className="block bg-[#0d1117] border border-white/10 rounded-lg p-4 my-5 overflow-x-auto font-mono text-sm text-emerald-300">{children}</code>
+      <code tabIndex={0} className="block bg-[#0d1117] border border-white/10 rounded-lg p-4 my-5 overflow-x-auto font-mono text-sm text-emerald-300">{children}</code>
     ),
   strong: ({ children }) => <strong className="text-text font-semibold">{children}</strong>,
   img: ({ src, alt }) => (
@@ -54,7 +54,7 @@ export default function PostDetail() {
     return (
       <div className="min-h-screen pt-28 px-4 text-center">
         <p className="text-gray-400 mb-4">Post not found.</p>
-        <Link to="/posts" className="text-accent hover:underline">← Back to all posts</Link>
+        <Link to="/posts" className="text-accent underline underline-offset-2">← Back to all posts</Link>
       </div>
     )
   }
@@ -70,7 +70,7 @@ export default function PostDetail() {
           Read the full article ↗
         </a>
         <div className="mt-6">
-          <Link to="/posts" className="text-accent hover:underline text-sm">← Back to all posts</Link>
+          <Link to="/posts" className="text-accent underline underline-offset-2 text-sm">← Back to all posts</Link>
         </div>
       </div>
     )

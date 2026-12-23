@@ -2,15 +2,16 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  FaSearch, FaHome, FaProjectDiagram, FaShieldAlt, FaPenFancy, FaBriefcase, FaFileAlt,
+  FaSearch, FaHome, FaUser, FaProjectDiagram, FaShieldAlt, FaPenFancy, FaBriefcase, FaFileAlt,
   FaCertificate, FaEnvelope, FaFlag, FaToolbox, FaExternalLinkAlt, FaArrowRight,
   FaPlay, FaCalendarAlt, FaSearchPlus,
 } from 'react-icons/fa'
-import projectsContent from '../data/projectsContent.json'
+import projects from '../data/generated/projectsIndex.json'
 import { posts } from '../data/postsData'
 
 const PAGE_ITEMS = [
   { label: 'Home', to: '/', icon: FaHome, group: 'Pages' },
+  { label: 'About', to: '/about', icon: FaUser, group: 'Pages' },
   { label: 'Projects', to: '/projects', icon: FaProjectDiagram, group: 'Pages' },
   { label: 'Security Playground', to: '/playground', icon: FaShieldAlt, group: 'Pages' },
   { label: 'Try the Scanners (Demos)', to: '/demos', icon: FaPlay, group: 'Pages' },
@@ -26,7 +27,7 @@ const PAGE_ITEMS = [
   { label: 'CTF Challenge', to: '/ctf', icon: FaFlag, group: 'Pages' },
 ]
 
-const PROJECT_ITEMS = (projectsContent.projects || []).map((p) => ({
+const PROJECT_ITEMS = projects.map((p) => ({
   label: p.title, to: `/projects/${p.slug}`, icon: FaProjectDiagram, group: 'Projects',
 }))
 
@@ -42,7 +43,7 @@ const ALL_ITEMS = [...PAGE_ITEMS, ...PROJECT_ITEMS, ...POST_ITEMS]
 
 export default function CommandPalette() {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef(null)

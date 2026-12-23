@@ -3,15 +3,15 @@ import { motion } from 'framer-motion'
 
 const terminalLines = [
     { type: 'command', text: 'root@kali:~# whoami' },
-    { type: 'result', text: '→ Mohit Kumar — Security Engineer · AI for Security & Security for AI' },
+    { type: 'result', text: '→ Mohit Kumar — Security Engineer · Security Automation, AI for Security & Security for AI' },
     { type: 'command', text: 'root@kali:~# cat /etc/mission' },
     { type: 'result', text: '→ Defend with AI. Secure the AI that defends.' },
     { type: 'command', text: 'root@kali:~# ls ~/open-source/security-suite/' },
     { type: 'result', text: '→ hornwork  permtrail  pqsift  pipeward  stowscan   (5 scanners · 3,600+ tests)' },
     { type: 'command', text: 'root@kali:~# nmap -sV portfolio' },
-    { type: 'result', text: '→ PORT 443/tcp OPEN — 18 projects | 5 papers | 14 certs' },
+    { type: 'result', text: '→ PORT 443/tcp OPEN — 17 projects | 3 papers | 14 certs' },
     { type: 'command', text: 'root@kali:~# cat focus.conf' },
-    { type: 'result', text: '→ [ACTIVE] Security Automation | AI for Security | AI Supply-Chain Security' },
+    { type: 'result', text: '→ [ACTIVE] Security Automation | AI for Security | Security for AI' },
 ]
 
 export default function TerminalHero() {

@@ -4,7 +4,7 @@
 
 An interactive, security-themed portfolio built around a real body of work: an open-source **security tooling suite**, live in-browser scanner demos, a vuln-report case study, technical writing, and published research. Positioned around **security automation, AI for Security & Security for AI** — building intelligent security tooling, and hardening ML/agent supply chains.
 
-Built as a React + Vite SPA that is **fully prerendered per route** (so it serves real content and correct canonicals to crawlers and no-JS clients) and **hardened at the serving layer** (CSP, HSTS, and a CDN-free runtime). A Spring Boot backend is optional — the site runs entirely on bundled fallback content without it.
+Built as a React + Vite SPA that is **fully prerendered per route** (so it serves real content and correct canonicals to crawlers and no-JS clients) and **hardened at the serving layer** (CSP, HSTS, and a CDN-free runtime). There is no backend: content is JSON in the repo.
 
 ![Portfolio Preview](./frontend/public/assets/Screenshot.png)
 
@@ -17,11 +17,11 @@ Five open-source scanners, each with a detailed project page, real evaluation da
 
 | Scanner | Domain | Signature capability |
 |---|---|---|
-| **Permtrail** | Kubernetes RBAC | Builds a privilege graph and runs deterministic BFS to `cluster-admin` — finds real escalation *paths*, not per-resource lint |
+| **[Permtrail](https://github.com/mk12002/permtrail)** | Kubernetes RBAC | Builds a privilege graph and runs deterministic BFS to `cluster-admin` — finds real escalation *paths*, not per-resource lint |
 | **[Hornwork](https://github.com/mk12002/Hornwork)** (formerly Bulwark) | AI agent supply chain | Scans models, MCP servers, skills and agent configs without executing them, and builds an AI-BOM (`pip install hornwork`) |
-| **Stowscan** | Dependencies | Typosquat (Levenshtein), dependency-confusion, and homoglyph detection across `package.json` / `requirements.txt` |
-| **pqsift** | Cryptography | Post-quantum readiness and crypto-misuse analysis across many languages |
-| **Pipeward** | CI/CD | Pipeline & workflow hardening checks |
+| **[Stowscan](https://github.com/mk12002/stowscan)** | Dependencies | Typosquat (Levenshtein), dependency-confusion, and homoglyph detection across `package.json` / `requirements.txt` |
+| **[pqsift](https://github.com/mk12002/pqsift)** | Cryptography | Post-quantum readiness and crypto-misuse analysis across many languages |
+| **[Pipeward](https://github.com/mk12002/pipeward)** | CI/CD | Pipeline & workflow hardening checks |
 
 Plus **IR-SIEM** — a schema-grounded NL→KQL intermediate representation for SIEM rule generation.
 
@@ -30,13 +30,14 @@ Plus **IR-SIEM** — a schema-grounded NL→KQL intermediate representation for 
   - *Permtrail:* paste Kubernetes RBAC YAML → renders the escalation edges and the path to `cluster-admin`.
   - *Stowscan:* paste a manifest → flags typosquats / dependency confusion / homoglyphs.
 - **`/case-study` — Flagship finding.** A vuln-report walkthrough: *"How Permtrail found argo-cd's controller can reach cluster-admin"* — path, evidence, why a hygiene linter misses it, an honest "is it a bug?" read, and the fix.
-- **`/playground` — 18 client-side security tools**, including an **AI Security** category (pickle inspector, prompt-injection tester, AI-BOM inspector).
+- **`/playground` — 23 client-side security tools**, including an **AI Security** category (pickle inspector, prompt-injection tester, AI-BOM inspector).
 - **`/ctf` — a hidden 7-level CTF** (Base64, header inspection, XOR, JWT `alg:none` forge, …).
 
 ### 📚 Everything else recruiters check
-- **Home** — terminal hero, a scannable proof band (5 scanners · 3,600+ tests · 72 real escalation paths · 13 posts · 5 papers), an animated software-supply-chain map linking to each scanner, and a mixed "Latest Updates" feed (posts + releases + papers), one-click **Download CV**.
+- **Home** — short intro, a proof band (5 scanners · 3,600+ tests · 72 real escalation paths · 3 papers), three selected projects, a case study, recent writing and updates.
+- **About** — background, skills, and a ready-to-use speaker bio.
 - **Projects / Experience / Publications / Certificates** — full detail pages; publications include **HINT-Net** (*Scientific Reports*, Nature Portfolio — accepted).
-- **Blog** — 13 technical posts (AI-BOM, excessive agency, pickle RCE, OWASP LLM Top 10, agentic browsers, …) with local cover images and cross-links to the relevant scanner.
+- **Blog** — 14 technical posts (AI-BOM, excessive agency, pickle RCE, OWASP LLM Top 10, agentic browsers, …) with local cover images and cross-links to the relevant scanner.
 - **Contact** — serverless (Web3Forms) with a graceful `mailto` fallback; no backend required.
 
 ---
@@ -45,9 +46,7 @@ Plus **IR-SIEM** — a schema-grounded NL→KQL intermediate representation for 
 
 **Frontend:** React 19 · Vite 7 · Tailwind CSS 3 · Framer Motion 12 · React Router 7 · react-helmet-async · @vercel/analytics · React Icons · React Toastify
 
-**Backend (optional):** Spring Boot 3.2 · Java 17 · Jackson · Maven — serves the same JSON the frontend already bundles as fallback.
-
-**Hosting:** Vercel (frontend) · Render (optional backend).
+**Hosting:** Vercel (static).
 
 > Three.js/R3F was **removed** — the supply-chain map is pure SVG/Framer, keeping the bundle lean.
 
@@ -70,8 +69,11 @@ The SPA is prerendered to **46 static routes**, each with a route-correct `<titl
 ### Post-deploy verification (`frontend/scripts/verify-deploy.mjs` → `npm run verify:prod`)
 Runs against the **live URL** and asserts each route serves per-route canonical + `og:url` + `twitter:url` + real body content, **and** that all six security headers are actually present. Exits non-zero so it can gate a deploy.
 
-### Content sync (`frontend/scripts/sync-content.mjs`, prebuild)
-Copies `backend/src/main/resources/content/*.json` → `frontend/src/data/*Content.json` so the frontend renders identical content **with or without** the backend running. (Blog posts live in `frontend/src/data/postsData.js`.)
+### Content (`frontend/src/data/`)
+All content is JSON in `frontend/src/data/*Content.json`; blog posts live in `postsData.js`. Before each build, `scripts/split-projects.mjs` splits the project data so a visitor downloads only the project they open.
+
+### Site check (`frontend/scripts/check-site.mjs` → `npm run check`)
+Opens every page of the built site in a real browser, on desktop and phone sizes and in both themes, and fails on script errors, broken images, sideways scrolling or accessibility problems. GitHub Actions runs it on every push.
 
 ---
 
@@ -87,19 +89,18 @@ portfolio/
 │   │   ├── vendor/                # self-hosted mermaid (no CDN)
 │   │   └── sitemap.xml
 │   ├── scripts/
-│   │   ├── sync-content.mjs        # prebuild: backend JSON → src/data
+│   │   ├── split-projects.mjs      # prebuild: one data file per project
+│   │   ├── check-site.mjs          # browser + accessibility checks
+│   │   ├── generate-cards.mjs      # social share images
+│   │   ├── generate-icons.mjs      # PNG icons from public/brand/
 │   │   ├── prerender.mjs           # postbuild: per-route static HTML + SEO
 │   │   └── verify-deploy.mjs       # post-deploy live-URL + header checks
 │   ├── src/
 │   │   ├── pages/                  # Home, Projects, Demos, CaseStudy, Playground, CTF, …
 │   │   ├── components/             # Navbar, NodeGraph (supply-chain map), SEO, …
-│   │   ├── data/                   # *Content.json (synced) + postsData.js
-│   │   ├── hooks/useApi.js         # backend-first, fallback-to-bundled-JSON
+│   │   ├── data/                   # *Content.json (content source) + postsData.js
 │   │   └── App.jsx
 │   └── vercel.json                 # rewrites + security headers
-│
-├── backend/                        # Spring Boot API (optional)
-│   └── src/main/resources/content/ # source-of-truth JSON content
 │
 ├── Resume/main.tex                 # résumé source (LaTeX)
 └── README.md
@@ -109,7 +110,6 @@ portfolio/
 
 ## 🚀 Getting Started
 
-### Frontend (all you need)
 ```bash
 cd frontend
 npm install
@@ -117,21 +117,14 @@ npm run dev          # http://localhost:5000
 ```
 Optional `.env.local`:
 ```env
-VITE_API_URL=http://localhost:8080/api      # else the site uses bundled fallback content
 VITE_WEB3FORMS_KEY=your-web3forms-key        # else the contact form falls back to mailto
 ```
 
 **Build & verify:**
 ```bash
-npm run build        # prebuild syncs content, build, postbuild prerenders 46 routes
+npm run build        # split project data, build, prerender every route
+npm run check        # browser and accessibility checks on the build
 npm run verify:prod  # checks routes + security headers on the live URL
-```
-
-### Backend (optional)
-```bash
-cd backend
-# .env: GMAIL_USERNAME / GMAIL_APP_PASSWORD (only if you wire the Java mail path)
-./mvnw spring-boot:run   # http://localhost:8080
 ```
 
 ---
@@ -139,12 +132,12 @@ cd backend
 ## 🧭 Deployment (Vercel)
 
 1. Import the repo, set **Root Directory** = `frontend`, framework **Vite**.
-2. (Optional) env: `VITE_API_URL`, `VITE_WEB3FORMS_KEY`.
-3. Deploy. `vercel.json` applies the rewrites (per-route → prerendered HTML, then SPA fallback) and the security headers.
+2. (Optional) env: `VITE_WEB3FORMS_KEY`.
+3. Deploy. `vercel.json` applies the rewrites (per-route → prerendered HTML; unknown addresses get `404.html`) and the security headers.
 4. Run `npm run verify:prod` to confirm the live serving layer.
 
 > **To update the CV:** replace `frontend/public/resume/Mohit_Kumar.pdf`.
-> **To refresh the social card:** edit `frontend/public/og-image.svg` and export it to `og-image.png` at 1200×630.
+> **To refresh the social cards:** run `node scripts/generate-cards.mjs` in `frontend/`.
 > **HSTS preload:** the header is set; to join the browser preload list, submit once at [hstspreload.org](https://hstspreload.org).
 
 ---

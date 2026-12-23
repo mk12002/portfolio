@@ -1,3 +1,8 @@
+import palette from 'tailwindcss/colors'
+
+// Text shades that darken in light mode (see --c-<hue> in index.css).
+const hue = (name) => ({ ...palette[name], 300: `rgb(var(--c-${name}) / <alpha-value>)`, 400: `rgb(var(--c-${name}) / <alpha-value>)` })
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -67,6 +72,7 @@ export default {
           400: 'rgb(var(--color-audio) / <alpha-value>)',
           500: 'rgb(var(--color-audio) / <alpha-value>)'
         },
+        ...Object.fromEntries(['red', 'orange', 'amber', 'yellow', 'blue', 'purple', 'pink', 'indigo'].map((n) => [n, hue(n)])),
         // Semantic aliases — also map onto the accent family
         offensive: 'rgb(var(--color-vision) / <alpha-value>)',
         defensive: 'rgb(var(--color-audio) / <alpha-value>)',

@@ -3,6 +3,8 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/reads", "destination": "/posts", "permanent": true },
+    { "source": "/projects/tara-email-security", "destination": "/projects/agentic-email-security", "permanent": true },
+    { "source": "/projects/machine-consciousness", "destination": "/projects", "permanent": true },
     { "source": "/hire", "destination": "/contact", "permanent": false }
   ],
   "rewrites": [
@@ -10,6 +12,7 @@
     { "source": "/projects/study-os/(.*)", "destination": "/projects/study-os/$1" },
     { "source": "/projects", "destination": "/projects/index.html" },
     { "source": "/projects/:slug", "destination": "/projects/:slug/index.html" },
+    { "source": "/about", "destination": "/about/index.html" },
     { "source": "/posts", "destination": "/posts/index.html" },
     { "source": "/experiences", "destination": "/experiences/index.html" },
     { "source": "/publications", "destination": "/publications/index.html" },
@@ -21,8 +24,7 @@
     { "source": "/playground", "destination": "/playground/index.html" },
     { "source": "/demos", "destination": "/demos/index.html" },
     { "source": "/case-study", "destination": "/case-study/index.html" },
-    { "source": "/ctf", "destination": "/ctf/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/ctf", "destination": "/ctf/index.html" }
   ],
   "headers": [
     {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FaTimes, FaTerminal } from 'react-icons/fa'
+import { isTyping } from './KeyboardTools'
 
 const SECURITY_PUNS = [
   "Why do hackers wear glasses? Because they can't C#.",
@@ -26,10 +27,10 @@ const COMMANDS = {
   nmap: "Starting Nmap 7.94 — https://nmap.org",
   exploit: "Launching exploit payload...",
   defend: "Activating defense protocols...",
-  whois: "Querying WHOIS database... → Mohit Kumar, Security Engineer (security automation, AI for Security)",
+  whois: "Querying WHOIS database... → Mohit Kumar, Security Engineer (security automation, AI for Security, Security for AI)",
   clear: "",
   exit: "Connection terminated.",
-  whoami: "mohit — Security Engineer @ ITC Infotech: security automation and AI for security. Securing systems with AI; securing AI from attack.",
+  whoami: "mohit — Security Engineer @ ITC Infotech: security automation, AI for Security and Security for AI. Securing systems with AI; securing AI from attack.",
   about: "Security Engineer automating security work with ML and multi-agent systems. Also: detection engineering, VAPT, and five open-source scanners.",
   skills: "Security: Automation, Detection Engineering, VAPT, Burp, Nmap, Splunk, Sentinel · ML: PyTorch, LangGraph, GNN, Adversarial ML · Cloud: AWS, Azure, Docker",
   ls: "about  projects  playground  blog  resume  experience  certificates  contact  uses  ctf",
@@ -52,11 +53,12 @@ const NAV = {
   uses: '/uses',
   'tech-stack': '/uses',
   home: '/',
+  about: '/about',
 }
 
 export default function Terminal() {
   const navigate = useNavigate()
-  const [showTerminal, setShowTerminal] = useState(false)
+  const [showTerminal, setShowTerminal] = useState(true)
   const [terminalInput, setTerminalInput] = useState('')
   const [terminalHistory, setTerminalHistory] = useState([
     { type: 'system', text: 'root@kali:~# Portfolio Terminal v2.0 — Security Edition' },
@@ -66,7 +68,7 @@ export default function Terminal() {
   useEffect(() => {
     const handleKeyPress = (e) => {
       // Terminal toggle with '/'
-      if (e.key === '/' && !showTerminal) {
+      if (e.key === '/' && !showTerminal && !isTyping(e)) {
         e.preventDefault()
         setShowTerminal(true)
         return
@@ -174,6 +176,7 @@ export default function Terminal() {
                 </div>
                 <button
                   onClick={() => setShowTerminal(false)}
+                  aria-label="Close terminal"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   <FaTimes />
@@ -221,6 +224,7 @@ export default function Terminal() {
                     value={terminalInput}
                     onChange={(e) => setTerminalInput(e.target.value)}
                     className="flex-1 bg-transparent outline-none text-white font-mono"
+                    aria-label="Terminal command"
                     placeholder="Type a command..."
                     autoFocus
                   />
@@ -230,17 +234,6 @@ export default function Terminal() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Hint overlay (bottom right) */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 2 }}
-        className="fixed bottom-4 right-4 z-50 text-xs text-gray-600 font-mono pointer-events-none text-right"
-      >
-        <div>Press / for terminal</div>
-        <div>⌘/Ctrl K to search</div>
-      </motion.div>
     </>
   )
 }

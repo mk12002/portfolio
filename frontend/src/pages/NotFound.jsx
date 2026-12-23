@@ -49,7 +49,7 @@ export default function NotFound() {
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                         <Link
                             to="/"
-                            className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-vision to-reasoning rounded-lg font-medium hover:opacity-90 transition-opacity shadow-lg shadow-vision/25"
+                            className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-vision to-reasoning text-primary rounded-lg font-medium hover:opacity-90 transition-opacity shadow-lg shadow-vision/25"
                         >
                             <FaHome /> Go Home
                         </Link>

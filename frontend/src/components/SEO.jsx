@@ -3,8 +3,8 @@ import { Helmet } from 'react-helmet-async'
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' }
 
 export default function SEO({
-  title = "Mohit Kumar | Security Engineer — Security Automation & AI for Security",
-  description = "Security Engineer focused on security automation and AI for Security — creator of five open-source scanners for AI agents and the software supply chain, with detection engineering and published ML research.",
+  title = "Mohit Kumar | Security Engineer — Security Automation, AI for Security & Security for AI",
+  description = "Security Engineer focused on security automation, AI for Security and Security for AI — creator of five open-source scanners for AI agents and the software supply chain, with detection engineering and published ML research.",
   keywords = "Cybersecurity Engineer, AI Engineer, Security Engineer, Security Automation, AI for Security, Security for AI, VAPT, SOC Operations, Adversarial ML, Threat Detection, Multi-Agent Systems, PyTorch, Mohit Kumar",
   ogImage = "/og-image.png",
   pathname = "/",

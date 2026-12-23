@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaArrowRight, FaFilter, FaGithub, FaNewspaper, FaSearch, FaChevronDown } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
 import SEO from '../components/SEO'
-import { useProjects } from '../hooks/useApi'
+import NodeGraph from '../components/NodeGraph'
+import projects from '../data/generated/projectsIndex.json'
 
 const categories = ['All', 'Cybersecurity', 'AI/ML', 'Research', 'Full-Stack']
 
@@ -18,18 +19,8 @@ const categoryColors = {
 // Projects after this slug are grouped into "Older Work"
 const OLDER_WORK_AFTER = 'security-tools'
 
-// Card thumbnail: an explicit `thumbnail` (fills the frame), else the project's
-// main diagram (letterboxed on white), else its branded card from
-// scripts/generate-cards.mjs.
-const THUMB_KEYS = ['systemArchitectureDiagram', 'architectureDiagram', 'systemWorkflowDiagram', 'flowDiagram', 'fullPipelineDiagram', 'modelArchitectureDiagram']
-function projectThumb(project) {
-  if (project.thumbnail) return { src: project.thumbnail, diagram: false }
-  for (const k of THUMB_KEYS) if (project[k]?.src) return { src: project[k].src, diagram: true }
-  return { src: `/og/projects/${project.slug}.png`, diagram: false }
-}
-
 function ProjectCard({ project, i }) {
-  const thumb = projectThumb(project)
+  const { thumb } = project
   return (
     <GlowCard
       key={project.slug}
@@ -124,14 +115,12 @@ export default function Projects() {
   const [activeFilter, setActiveFilter] = useState(initialCategory)
   const [searchQuery, setSearchQuery] = useState('')
   const [olderWorkOpen, setOlderWorkOpen] = useState(false)
-  const { data, loading } = useProjects()
 
   useEffect(() => {
     const cat = searchParams.get('category')
     if (cat) setActiveFilter(cat)
   }, [searchParams])
 
-  const projects = data?.projects || []
   const filteredProjects = projects
     .filter(p => {
       if (activeFilter === 'All') return true
@@ -166,14 +155,6 @@ export default function Projects() {
     ? []
     : filteredProjects.filter(p => olderSlugs.has(p.slug))
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
-
   return (
     <>
       <SEO
@@ -197,32 +178,18 @@ export default function Projects() {
             </p>
           </motion.div>
 
-          {/* Security Tooling Suite band */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-4xl mx-auto mb-10 rounded-2xl border border-white/10 bg-gradient-to-br from-vision/5 via-transparent to-reasoning/5 p-5 sm:p-6"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="flex-1">
-                <h2 className="text-lg font-bold mb-1">🛡️ The <span className="gradient-text">Security Tooling Suite</span></h2>
-                <p className="text-sm text-gray-400">
-                  Five open-source scanners — <span className="text-gray-200">Permtrail</span>, <span className="text-gray-200">Hornwork</span>, <span className="text-gray-200">pqsift</span>, <span className="text-gray-200">Pipeward</span>, and <span className="text-gray-200">Stowscan</span> — that share one design DNA: offline, deterministic, SARIF output, <span className="font-mono text-xs">--fail-on</span> CI gates, and defensive-only. 3,600+ tests, 0–1 runtime deps, all five on PyPI.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2 sm:justify-end">
-                {[['bastion', 'Permtrail'], ['bulwark', 'Hornwork'], ['lattice', 'pqsift'], ['portcullis', 'Pipeward'], ['stowaway', 'Stowscan']].map(([slug, name]) => (
-                  <Link
-                    key={slug}
-                    to={`/projects/${slug}`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-gray-300 border border-white/10 hover:border-vision/40 hover:text-white transition-colors"
-                  >
-                    {name}
-                  </Link>
-                ))}
-              </div>
+          {/* Five scanners, one per layer of the supply chain */}
+          <section aria-labelledby="suite-title" className="mb-12 rounded-2xl border border-white/10 bg-gradient-to-br from-vision/5 via-transparent to-reasoning/5 p-5 sm:p-8">
+            <h2 id="suite-title" className="text-xl font-bold mb-2 text-center">Five scanners, one per layer of the software supply chain</h2>
+            <p className="text-sm text-gray-400 text-center max-w-2xl mx-auto mb-8">
+              All five work offline, only detect and report, and can fail a CI build. They are on PyPI under Apache-2.0, with 3,600+ automated tests between them.
+            </p>
+            <NodeGraph />
+            <div className="flex flex-wrap justify-center gap-4 mt-8">
+              <Link to="/demos" className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-vision to-reasoning text-primary rounded-lg font-semibold hover:opacity-90 transition-opacity">Try the scanners live</Link>
+              <Link to="/playground" className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/20 rounded-lg font-medium hover:bg-white/10 transition-all">Security playground</Link>
             </div>
-          </motion.div>
+          </section>
 
           {/* Search Input */}
           <div className="max-w-md mx-auto mb-8">
@@ -230,6 +197,7 @@ export default function Projects() {
               <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
               <input
                 type="text"
+                aria-label="Search projects"
                 placeholder="Search projects by name, topic, or tech..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -245,7 +213,7 @@ export default function Projects() {
                 key={cat}
                 onClick={() => setActiveFilter(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeFilter === cat
-                    ? 'bg-gradient-to-r from-vision to-reasoning text-white'
+                    ? 'bg-gradient-to-r from-vision to-reasoning text-primary'
                     : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                   }`}
               >

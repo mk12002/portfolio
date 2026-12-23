@@ -1,21 +1,35 @@
 {
-  "name": "Mohit Kumar | ML Systems Engineer",
+  "name": "Mohit Kumar | Security Engineer",
   "short_name": "Mohit Kumar",
-  "description": "ML Systems Engineer specializing in Computer Vision, NLP, Multi-Agent Systems, and Legal AI",
+  "description": "Security Engineer working on security automation, AI for Security and Security for AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#a855f7",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "categories": ["portfolio", "technology", "education"],
+  "categories": [
+    "portfolio",
+    "technology",
+    "security"
+  ],
   "lang": "en-US",
   "dir": "ltr",
   "scope": "/"

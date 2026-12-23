@@ -8,13 +8,11 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-vision via-reasoning to-audio flex items-center justify-center">
-                <span className="text-white font-bold">MK</span>
-              </div>
+              <img src="/favicon.svg" alt="" width="40" height="40" className="w-10 h-10" />
               <span className="font-semibold text-lg">Mohit Kumar</span>
             </div>
             <p className="text-gray-400 text-sm">
-              Security Engineer focused on security automation and AI for Security. Deep ML background across adversarial robustness, multi-agent systems, and threat detection.
+              Security Engineer focused on security automation, AI for Security and Security for AI. Deep ML background across adversarial robustness, multi-agent systems, and threat detection.
             </p>
           </div>
 
@@ -26,6 +24,10 @@ export default function Footer() {
               <Link to="/experiences" className="text-gray-400 hover:text-vision transition-colors">Experience</Link>
               <Link to="/publications" className="text-gray-400 hover:text-vision transition-colors">Publications</Link>
               <Link to="/posts" className="text-gray-400 hover:text-vision transition-colors">Blog</Link>
+              <Link to="/certificates" className="text-gray-400 hover:text-vision transition-colors">Certificates</Link>
+              <Link to="/demos" className="text-gray-400 hover:text-vision transition-colors">Live demos</Link>
+              <Link to="/playground" className="text-gray-400 hover:text-vision transition-colors">Playground</Link>
+              <Link to="/about#speaking" className="text-gray-400 hover:text-vision transition-colors">Speaking</Link>
               <Link to="/contact" className="text-gray-400 hover:text-vision transition-colors">Contact</Link>
             </div>
           </div>

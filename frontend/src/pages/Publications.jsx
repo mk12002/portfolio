@@ -1,19 +1,10 @@
 import { motion } from 'framer-motion'
 import { FaBook, FaUsers, FaCalendar, FaExternalLinkAlt } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
-import { usePublications } from '../hooks/useApi'
+import data from '../data/publicationsContent.json'
 
 export default function Publications() {
-  const { data, loading } = usePublications()
   const publications = data?.publications || []
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen pt-24 pb-20">
@@ -38,15 +29,15 @@ export default function Publications() {
           <div className="space-y-6">
             {publications.map((pub, i) => (
               <GlowCard key={i} glowColor={['vision', 'reasoning', 'audio'][i % 3]} delay={i * 0.1}>
-                <div className="flex items-start gap-4">
+                <div className="flex flex-col sm:flex-row items-start gap-4">
                   <div className="w-12 h-12 rounded-lg bg-reasoning/20 flex items-center justify-center flex-shrink-0">
                     <FaBook className="text-reasoning text-xl" />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="flex-1 min-w-0 w-full">
+                    <div className="flex flex-col-reverse sm:flex-row items-start sm:justify-between gap-3 mb-2">
                       <h3 className="font-semibold text-lg">{pub.title}</h3>
                       {pub.status && (
-                        <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">{pub.status}</span>
+                        <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">{pub.status}</span>
                       )}
                     </div>
 

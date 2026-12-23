@@ -24,7 +24,7 @@
 
 % Custom commands
 \newcommand{\resumeSubheading}[4]{
-  \item[]
+  \par\noindent
     \begin{tabularx}{\textwidth}{X r}
       \textbf{#1} & #2 \\
       \textit{#3} & \textit{#4}
@@ -39,9 +39,9 @@
 \begin{center}
     {\Huge \textbf{MOHIT KUMAR}} \\
     \vspace{2pt}
-    {\large Security Engineer $|$ AI for Security \& Security for AI} \\
+    {\large Security Engineer $|$ Security Automation, AI for Security \& Security for AI} \\
     \vspace{3pt}
-    \href{mailto:mohit.kr1103@gmail.com}{mohit.kr1103@gmail.com} $|$ 9973395247 $|$ Bengaluru, India $|$ \href{https://www.linkedin.com/in/mohitkumar111}{LinkedIn} $|$ \href{https://github.com/mk12002}{Github} $|$ \href{https://x.com/mohitkr111}{X} $|$ \href{https://mohitkumar-mu.vercel.app/}{Portfolio}
+    \href{mailto:mohit.kr1103@gmail.com}{mohit.kr1103@gmail.com} $|$ Bengaluru, India $|$ \href{https://www.linkedin.com/in/mohitkumar111}{LinkedIn} $|$ \href{https://github.com/mk12002}{Github} $|$ \href{https://x.com/mohitkr111}{X} $|$ \href{https://mohitkumar-mu.vercel.app/}{Portfolio}
 \end{center}
 
 \vspace{-8pt}
@@ -66,8 +66,8 @@
 {ITC Infotech India Ltd.}{Bengaluru, India (On-Site)}
 {Security Engineer (IS2)}{16 Jul 2026 -- Present}
 \begin{itemize}
-    \item Promoted to full-time Security Engineer on completion of the internship, driving \textbf{AI-for-Security and Security-for-AI} initiatives — building autonomous detection tooling and hardening ML/agent supply chains alongside day-to-day SOC and VAPT operations.
-    \item Supporting \textbf{GRC} engagements including \textbf{J-SOX} and \textbf{MICS} control auditing across IT general controls (access, change, and segregation-of-duties), testing control design and effectiveness and driving remediation of identified gaps to closure.
+    \item Promoted to full-time Security Engineer on completion of the internship, focused on \textbf{security automation and AI for Security}: building autonomous detection tooling and multi-agent systems that take manual work out of security operations.
+    \item Support detection engineering in Microsoft Sentinel (KQL) and Splunk, VAPT engagements and control audits (J-SOX, MICS), and present security architecture and its business value to executive leadership.
 \end{itemize}
 
 \vspace{3pt}
@@ -75,9 +75,9 @@
 {ITC Infotech India Ltd.}{Bengaluru, India (On-Site)}
 {Cybersecurity Intern}{05 Jan 2026 -- 15 Jul 2026}
 \begin{itemize}
-    \item Designed and deployed a multi-agent AI email security system leveraging 7 parallel ML agents, achieving ~96–97\% threat detection accuracy with <0.8\% miss rate and ~1.3\% false positives, significantly improving phishing detection reliability.
-    \item Reduced SOC email triage time from ~30 minutes to a few seconds by building a real-time, explainable decision pipeline with automated threat correlation, counterfactual analysis, and SOC-ready attack narratives.
-    \item Engineered a low-latency (<100 ms), high-throughput distributed architecture with ~99.9\% system uptime, enabling scalable, cost-efficient phishing detection without GPU dependency while improving analyst productivity.
+    \item Designed and deployed a multi-agent AI email security system leveraging 7 parallel ML agents, achieving $\sim$96--97\% threat detection accuracy with <0.8\% miss rate and $\sim$1.3\% false positives, significantly improving phishing detection reliability.
+    \item Reduced SOC email triage time from $\sim$30 minutes to a few seconds by building a real-time, explainable decision pipeline with automated threat correlation, counterfactual analysis, and SOC-ready attack narratives.
+    \item Engineered a low-latency (<100 ms), high-throughput distributed architecture with $\sim$99.9\% system uptime, enabling scalable, cost-efficient phishing detection without GPU dependency while improving analyst productivity.
 \end{itemize}
 
 \vspace{-2pt}
@@ -85,18 +85,25 @@
 % Projects
 \section{Projects}
 \vspace{-2pt}
-\href{https://github.com/mk12002/Bulwark}{\textbf{Bulwark — The Security Stack for Agentic AI}} $|$ \textit{Python, CycloneDX AI-BOM, SARIF, NIST AI RMF / EU AI Act}
+\href{https://github.com/mk12002/Hornwork}{\textbf{Hornwork --- The Security Stack for Agentic AI}} $|$ \textit{Python, CycloneDX AI-BOM, SARIF, NIST AI RMF / EU AI Act} $|$ \texttt{pip install hornwork}
 \begin{itemize}
-    \item Built a defensive security suite for agentic-AI supply chains as three composable, deterministic scanners over one engine: \textbf{Airlock} statically disassembles model artifacts (pickle / safetensors / GGUF / ONNX / Keras) and probes live MCP servers \textit{without ever executing them}; \textbf{Warden} imports an agent (LangChain/LangGraph, CrewAI, MCP config), builds its capability graph and scores OWASP-LLM ``excessive agency'' with a least-privilege before/after rewrite; \textbf{Manifest} emits a CycloneDX/SPDX AI-BOM folded into one governance report mapped to NIST AI RMF and the EU AI Act.
-    \item On a corpus of \textbf{evasive adversarial pickle-RCE payloads, Airlock detected 14/14} — including the format/extension-confusion and Fickling-style import tricks that slip past picklescan, modelscan and fickling — with \textbf{zero false alarms} across benign models.
-    \item Field-tested against \textbf{19 real public HuggingFace models}: \textbf{100\%} carried at least one supply-chain finding and \textbf{95\%} shipped executable pickle weights, quantifying how routinely production models ship code that runs on load.
+    \item Built three composable, deterministic scanners over one engine: \textbf{Bartizan} statically inspects model files (pickle, safetensors, GGUF, ONNX, Keras), MCP servers and agent instructions \textit{without executing them}; \textbf{Keepward} scores an agent's excessive agency and proposes a least-privilege rewrite; \textbf{Muniment} produces a CycloneDX/SPDX AI-BOM mapped to NIST AI RMF and the EU AI Act.
+    \item Detected \textbf{14/14 evasive pickle payloads} (picklescan 11/14; modelscan and fickling 9/14) and \textbf{3/3 real malicious models}, with \textbf{zero false alarms} on 18 benign models.
 \end{itemize}
 
 \vspace{3pt}
 
-\href{https://github.com/mk12002/Intermediate-Representation-IR-Framework-for-SIEM-Rule-Generation}{\textbf{Schema-Grounded NL$\rightarrow$KQL — An Intermediate Representation for SIEM Rule Generation}} $|$ \textit{LLMs, LangGraph, Pydantic, ASIM, Microsoft Sentinel}
+\textbf{Four more open-source scanners, all on PyPI} $|$ \textit{Python, SARIF, CI gates, Apache-2.0}
 \begin{itemize}
-    \item Borrowing intermediate-representation design from compilers, built a pipeline that turns a natural-language detection requirement into a typed, schema-validated \textbf{Security IR} grounded in Microsoft Sentinel's ASIM schema, then \textit{deterministically compiles} it to KQL — separating ``understand the threat'' from ``remember the syntax,'' with a closed-loop repair mechanism and an ambiguity check that asks a clarifying question instead of emitting a confidently-wrong rule.
+    \item \href{https://github.com/mk12002/permtrail}{\textbf{Permtrail}}: Kubernetes privilege-escalation paths; found \textbf{72 paths across 9 real Helm charts} where kube-score reported none. \href{https://github.com/mk12002/stowscan}{\textbf{Stowscan}}: malicious dependencies, tested on 1,200 real malware packages.
+    \item \href{https://github.com/mk12002/pipeward}{\textbf{Pipeward}}: CI/CD attack paths, run on \textbf{1,041 real pipelines} across five CI systems. \href{https://github.com/mk12002/pqsift}{\textbf{pqsift}}: post-quantum cryptography inventory, run on 39 well-known projects.
+\end{itemize}
+
+\vspace{3pt}
+
+\href{https://github.com/mk12002/Intermediate-Representation-IR-Framework-for-SIEM-Rule-Generation}{\textbf{Schema-Grounded NL$\rightarrow$KQL --- An Intermediate Representation for SIEM Rule Generation}} $|$ \textit{LLMs, LangGraph, Pydantic, ASIM, Microsoft Sentinel}
+\begin{itemize}
+    \item Borrowing intermediate-representation design from compilers, built a pipeline that turns a natural-language detection requirement into a typed, schema-validated \textbf{Security IR} grounded in Microsoft Sentinel's ASIM schema, then \textit{deterministically compiles} it to KQL --- separating ``understand the threat'' from ``remember the syntax,'' with a closed-loop repair mechanism and an ambiguity check that asks a clarifying question instead of emitting a confidently-wrong rule.
     \item Evaluated two pipelines on identical inputs (direct single-prompt generation vs.\ IR-mediated) so every difference is attributable to the IR layer: \textbf{field validity rose from 6.7\% to 86.7\%} (field hallucination cut $\sim$13$\times$, McNemar $p<$1e-7), syntax validity reached \textbf{97.8\%}, and the repair loop recovered \textbf{96.2\%} of failing cases within three attempts.
 \end{itemize}
 
@@ -117,7 +124,7 @@
 \section{Technical Skills}
 \vspace{-2pt}
 \textbf{Programming:} Python, Java, SQL, Prolog, Bash \\
-\textbf{Security Engineering:} AI/ML \& Agent Security, Software Supply-Chain Security, Kubernetes \& RBAC Security, Post-Quantum Cryptography, DevSecOps \& CI/CD Security, SIEM \& Detection Engineering (Sentinel/KQL, Splunk), VAPT (Burp Suite, Nmap, Nessus), SOC \& Threat Hunting, GRC (J-SOX, MICS), MITRE ATT\&CK \\
+\textbf{Security Engineering:} Security Automation, AI/ML \& Agent Security, Software Supply-Chain Security, Kubernetes \& RBAC Security, Post-Quantum Cryptography, DevSecOps \& CI/CD Security, SIEM \& Detection Engineering (Sentinel/KQL, Splunk), VAPT (Burp Suite, Nmap, Nessus), SOC \& Threat Hunting, GRC, MITRE ATT\&CK \\
 \textbf{AI/ML Frameworks:} PyTorch, TensorFlow, Scikit-Learn, LangGraph, LangChain, HuggingFace, XGBoost, OpenCV \\
 \textbf{Tools \& Technologies:} FastAPI, Docker, Git/GitHub, Azure AI, MongoDB, Streamlit, Jira, Jupyter \\
 \textbf{Relevant Coursework:} Operating Systems, Computer Networks, DBMS, Data Structures \& Algorithms, Deep Learning, Computer Vision, NLP

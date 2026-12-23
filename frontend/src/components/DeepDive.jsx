@@ -24,7 +24,7 @@ export default function DeepDive({ blocks }) {
               </ul>
             )}
             {block.table && (
-              <div className="overflow-x-auto rounded-lg border border-white/10 bg-white/5">
+              <div tabIndex={0} className="overflow-x-auto rounded-lg border border-white/10 bg-white/5">
                 <table className="w-full text-sm text-left text-gray-300">
                   <thead>
                     <tr className="border-b border-white/20">

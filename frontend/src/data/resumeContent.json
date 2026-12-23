@@ -1,9 +1,9 @@
 {
   "name": "Mohit Kumar",
-  "title": "Security Engineer | Security Automation & AI for Security",
+  "title": "Security Engineer | Security Automation, AI for Security & Security for AI",
   "email": "mohit.kr1103@gmail.com",
   "location": "Bengaluru, India",
-  "summary": "Security Engineer (IS2) at ITC Infotech, focused on security automation and AI for Security: building autonomous detection tooling and multi-agent systems that take manual work out of security operations, with supporting experience in SOC, VAPT and control audits. As a cybersecurity intern I designed and deployed a multi-agent AI email security system (7 parallel ML agents, 96–97% detection accuracy). I maintain five open-source security scanners, all on PyPI (Hornwork, Permtrail, pqsift, Pipeward, Stowscan). Research background with 3 publications (Scientific Reports, IEEE i-PACT, CINS 2026) and 2 papers under review, plus research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
+  "summary": "Security Engineer (IS2) at ITC Infotech, focused on security automation, AI for Security and Security for AI: building autonomous detection tooling and multi-agent systems that take manual work out of security operations, with supporting experience in SOC, VAPT and control audits. As a cybersecurity intern I designed and deployed a multi-agent AI email security system (7 parallel ML agents, 96–97% detection accuracy). I maintain five open-source security scanners, all on PyPI (Hornwork, Permtrail, pqsift, Pipeward, Stowscan). Research background with 3 publications (Scientific Reports, IEEE i-PACT, CINS 2026) and 2 papers under review, plus research internships at Shantou University, Samsung PRISM, Annam.AI, CCPS and CHAIR at VIT Chennai.",
   "education": [
     {
       "degree": "B.Tech in Electronics and Computer Engineering",
@@ -31,6 +31,7 @@
     "cybersecurity": [
       "Security Automation",
       "AI for Security",
+      "Security for AI",
       "Burp Suite",
       "Nmap",
       "sqlmap",

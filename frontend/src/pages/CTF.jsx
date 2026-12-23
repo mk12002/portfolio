@@ -178,7 +178,7 @@ export default function CTF() {
         </motion.div>
 
         {/* Progress */}
-        <div className="flex items-center justify-center gap-1.5 mb-10">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 mb-10">
           {levels.map((level, idx) => (
             <div key={idx} className="flex items-center gap-1.5">
               <div
@@ -208,7 +208,7 @@ export default function CTF() {
               exit={{ opacity: 0, x: -30 }}
               className="bg-white/5 backdrop-blur-sm rounded-xl p-8 border border-white/10"
             >
-              <h2 className="text-xl font-bold mb-2" style={{ color: levels[currentLevel].color }}>
+              <h2 className="text-xl font-bold mb-2 text-vision">
                 {levels[currentLevel].title}
               </h2>
               <p className="text-gray-300 mb-6">{levels[currentLevel].description}</p>
@@ -238,7 +238,8 @@ export default function CTF() {
                   value={input}
                   onChange={(e) => { setInput(e.target.value); setError('') }}
                   placeholder={levels[currentLevel].verify ? 'Paste your forged token (header.payload.)' : 'Enter flag{...}'}
-                  className="flex-1 bg-[#0d1117] border border-white/10 rounded-lg px-4 py-3 font-mono text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-accent/50"
+                  aria-label="Flag"
+                  className="flex-1 min-w-0 bg-[#0d1117] border border-white/10 rounded-lg px-4 py-3 font-mono text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-accent/50"
                 />
                 <motion.button
                   type="submit" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
@@ -282,7 +283,7 @@ export default function CTF() {
                 <div className="mt-5 space-y-4">
                   {levels.map((l) => (
                     <div key={l.id} className="bg-white/5 rounded-xl p-5 border border-white/10">
-                      <h3 className="font-semibold mb-1.5" style={{ color: l.color }}>{l.title}</h3>
+                      <h3 className="font-semibold mb-1.5 text-vision">{l.title}</h3>
                       <p className="text-gray-400 text-sm leading-relaxed">{l.writeup}</p>
                     </div>
                   ))}

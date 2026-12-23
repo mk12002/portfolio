@@ -13,19 +13,14 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5000,
-    allowedHosts: true,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true
-      }
-    }
+    allowedHosts: true
   },
   esbuild: {
     drop: ['console', 'debugger'], // Remove console logs in production
   },
   build: {
     minify: 'esbuild',
+    manifest: true, // read by scripts/prerender.mjs for preload hints, then removed
     rollupOptions: {
       output: {
         manualChunks: {

@@ -7,7 +7,7 @@ export default function TableBlock({ table }) {
     <div className="my-8">
       <h3 className="text-xl font-semibold text-gray-300 mb-4">{table.caption}</h3>
       
-      <div className="overflow-x-auto bg-dark-900/50 rounded-lg border border-white/20 p-4">
+      <div tabIndex={0} className="overflow-x-auto bg-dark-900/50 rounded-lg border border-white/20 p-4">
         <table className="min-w-full text-sm text-gray-300">
           <thead>
             <tr className="border-b-2 border-vision/30">

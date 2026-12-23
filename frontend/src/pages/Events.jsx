@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { FaCalendar, FaTrophy, FaUsers, FaGraduationCap, FaChevronDown, FaChevronUp } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
-import { useEvents } from '../hooks/useApi'
+import data from '../data/eventsContent.json'
 
 const typeIcons = {
   competition: FaTrophy,
@@ -24,7 +24,6 @@ const typeColors = {
 const LONG_DESC = 220
 
 export default function Events() {
-  const { data, loading } = useEvents()
   const events = data?.events || []
   const [expanded, setExpanded] = useState(() => new Set())
 
@@ -34,14 +33,6 @@ export default function Events() {
       next.has(i) ? next.delete(i) : next.add(i)
       return next
     })
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen pt-24 pb-20">

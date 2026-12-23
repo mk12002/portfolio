@@ -594,7 +594,16 @@
             "File-size and count limits, bounded YAML aliases and escaped output in every format."
           ]
         }
-      ]
+      ],
+      "summary": {
+        "problem": "Kubernetes permissions combine in ways nobody reviews. A linter that checks one role at a time can't see that a CI token is two steps from cluster-admin.",
+        "result": "Found 72 escalation paths across nine real Helm charts. On the same charts, kube-score reported 408 findings and none about permissions.",
+        "figure": {
+          "src": "/projects/bastion/three-facts.svg",
+          "alt": "9 charts scanned, 0 linter RBAC findings, 72 paths found by Permtrail",
+          "caption": "The comparison in three facts: 9 real Helm charts scanned, 0 RBAC/escalation findings from a popular linter, 72 escalation paths found by Permtrail on the identical input."
+        }
+      }
     },
     {
       "slug": "bulwark",
@@ -947,13 +956,13 @@
       ],
       "architectureDiagram": {
         "src": "/projects/bulwark/recursion-diagram.svg",
-        "alt": "Hornwork bounded-parsing hardening against malicious input",
-        "caption": "A scanner that ingests hostile files must not become the attack: Hornwork caps recursion, decompression, opcode, and member counts, and never imports or deserializes what it scans."
+        "alt": "Diagram of a benchmark feeding its own output back into its input folder, with the code before and after the fix",
+        "caption": "A bug I found in my own benchmark: it copied each scanned model back into the folder it was scanning, so every run found more files. The fix scans one file in place."
       },
       "qualitativeResultsFigure": {
         "src": "/projects/bulwark/drift-chart.svg",
-        "alt": "Hornwork AI-BOM drift between versions",
-        "caption": "AI-BOM drift: `muniment diff` compares two CycloneDX BOMs so a review can see exactly which models, tools, or dependencies changed between releases."
+        "alt": "Bar chart: 18, 36 and 54 artifacts reported over three identical runs, then 18 after the fix",
+        "caption": "The same bug in numbers: reported artifacts rose from 18 to 36 to 54 with nothing changed, and stay at 18 after the fix."
       },
       "installCommand": "pip install hornwork",
       "links": [
@@ -1147,7 +1156,16 @@
             ]
           }
         }
-      ]
+      ],
+      "summary": {
+        "problem": "AI agents are assembled from models, MCP servers, skills and config files that nobody reviews. Any one of them can run code or leak secrets.",
+        "result": "Catches 14 of 14 evasive pickle payloads (the next best scanner gets 11) and 3 of 3 real malicious models, with no false alarms on 18 benign ones.",
+        "figure": {
+          "src": "/projects/bulwark/proof-real-malware.png",
+          "alt": "Bartizan, picklescan, modelscan and fickling run on real malicious Hugging Face files",
+          "caption": "Proof P03: every scanner given the same real files from the Hub. Bartizan flags all three malicious payloads and neither decoy. Re-run it with `python scripts/prove.py --only P03`."
+        }
+      }
     },
     {
       "slug": "lattice",
@@ -1708,7 +1726,16 @@
             "Planted links, zip bombs, damaged binaries and terminal codes in file names are all covered by tests."
           ]
         }
-      ]
+      ],
+      "summary": {
+        "problem": "Quantum computers will break RSA and elliptic-curve cryptography, and most teams can't say where they use it. Without a list, there is nothing to plan or prioritise.",
+        "result": "Scanned 39 well-known projects (195,540 files) in 17 minutes on one laptop, and turned the findings into a migration order based on NIST deadlines.",
+        "figure": {
+          "src": "/projects/lattice/proof-vault-report.png",
+          "alt": "pqsift HTML report for HashiCorp Vault: readiness 56/100, migration deadlines and a table of what to change",
+          "caption": "Top of the real report for HashiCorp Vault. The score of 56 reflects algorithms with a migration deadline, not a vulnerability."
+        }
+      }
     },
     {
       "slug": "portcullis",
@@ -2243,7 +2270,16 @@
             "HTML, SARIF, JSON, Markdown, GitHub annotation and GitLab Code Quality output."
           ]
         }
-      ]
+      ],
+      "summary": {
+        "problem": "A CI pipeline holds your secrets, and one unsafe trigger can hand them to a stranger's pull request. Most scanners judge each rule alone and cover a single platform.",
+        "result": "Ran on 1,041 real pipeline files from 30 projects in 12.4 seconds with no crashes, across five CI systems.",
+        "figure": {
+          "src": "/projects/portcullis/report-overview.png",
+          "alt": "Pipeward self-contained HTML report",
+          "caption": "Top of the HTML report for the same demo repository: score, grade and attack paths, each drawn from entry to what the attacker gets."
+        }
+      }
     },
     {
       "slug": "stowaway",
@@ -2787,7 +2823,16 @@
             ]
           }
         }
-      ]
+      ],
+      "summary": {
+        "problem": "The fastest-growing supply-chain attacks have no CVE. A brand-new malicious package runs at install time, before anyone reads the code.",
+        "result": "On 1,200 real malicious packages kept aside for testing, it flagged 95% of hijacked npm packages that run code at install, with 7 alarms across 737 popular clean packages.",
+        "figure": {
+          "src": "/projects/stowaway/malware-nx.svg",
+          "alt": "Stowscan rating the malicious @nx/workspace 21.5.0 package P0",
+          "caption": "The real Nx package from August 2025, rated P0 for what its install script does. The known-malware rule (R6) is switched off."
+        }
+      }
     },
     {
       "slug": "ir-siem-kql",
@@ -3100,6 +3145,10 @@
         "src": "/projects/ir-siem-kql/08_system_a_vs_system_b.svg",
         "alt": "System A vs System B",
         "caption": "System A (direct generation) vs System B (IR-mediated) on identical inputs, so the measured difference is attributable to the IR layer: field validity 86.7% vs 6.7%."
+      },
+      "summary": {
+        "problem": "Ask an LLM for a Microsoft Sentinel rule and it often invents fields that don't exist, so the rule looks right and detects nothing.",
+        "result": "Valid-field rate rose from 6.7% to 86.7% on 45 test cases by having the model fill in a checked intermediate form instead of writing KQL directly."
       }
     },
     {
@@ -3112,7 +3161,7 @@
         "AI/ML"
       ],
       "tagline": "Production-grade cybersecurity platform neutralizing advanced email threats via multi-agent AI architecture",
-      "metric": "7 Agents · 30GB RAM Optimized",
+      "metric": "~96–97% Detection · ~1.3% False Positives · Triage in Seconds",
       "tags": [
         "Agentic AI",
         "LangGraph",
@@ -3124,7 +3173,7 @@
         "RabbitMQ"
       ],
       "description": "A sophisticated multi-agent AI architecture designed to neutralize polymorphic email threats without human intervention. Features a LangGraph-based Orchestrator, 7 independent AI agents, combinatorial threat correlation, and advanced XAI (Explainable AI) operating within a strict 30GB RAM constraint.",
-      "githubUrl": "https://github.com/mk12002/email_security",
+      "githubUrl": "",
       "liveUrl": "",
       "status": "active",
       "type": "toolkit"
@@ -4675,7 +4724,7 @@
         "AI/ML"
       ],
       "tagline": "Graph-based spatiotemporal activity classification",
-      "metric": "PAMAP2 Accuracy: 99.99%",
+      "metric": "66% of Labels Missing · ~5,000 Parameters",
       "tags": [
         "GNN",
         "HAR",
@@ -4762,7 +4811,7 @@
         "alt": "HAR-GCNN training pipeline diagram"
       },
       "results": {
-        "description": "HAR-GCNN achieved near-perfect performance even with severe missing-label conditions (66% labels masked). This demonstrates strong generalization, robust structural reasoning, and superior ability to model signal dependencies compared to sequence-based approaches. These are near-ceiling scores on a single public dataset, so the per-subset table below reports each configuration separately.",
+        "description": "HAR-GCNN achieved near-perfect performance even with severe missing-label conditions (66% labels masked). These are near-ceiling scores on a single public dataset, so read them as a comparison between models trained the same way, not as proof of real-world accuracy. The per-subset table below reports each configuration separately.",
         "highlights": [
           "99.98–99.99% accuracy on the PAMAP2 dataset across all activity subsets",
           "99.99% F1-Score maintaining balanced precision and recall",
@@ -6182,303 +6231,6 @@
       "liveUrl": "",
       "status": "active",
       "type": "research"
-    },
-    {
-      "slug": "machine-consciousness",
-      "title": "Machine Consciousness Emergence Tracking",
-      "category": "AI/ML",
-      "tagline": "Autonomous AI system tracking its own path to consciousness",
-      "metric": "68% Consciousness Progress",
-      "tags": [
-        "Autonomous Systems",
-        "LLM Automation",
-        "Web Scraping",
-        "Consciousness Research",
-        "Timeline Visualization"
-      ],
-      "description": "An autonomous web platform that monitors, evaluates, and visualizes AI consciousness milestones using LLM-powered significance assessment.",
-      "overview": "Machine Consciousness Emergence Tracking is an innovative web-based platform that autonomously monitors, evaluates, and visualizes significant milestones in artificial intelligence development, with a particular emphasis on consciousness-related indicators and cognitive capabilities. This project represents a unique meta-experiment where AI systems track and assess their own evolutionary progress, creating a self-referential timeline of machine intelligence advancement. The platform combines cutting-edge web technologies with intelligent automation to create a living document of AI progress. Unlike traditional static timelines, this system features an autonomous agent that continuously scans multiple research sources, evaluates the significance of new developments using advanced language models, and automatically updates the timeline with properly categorized milestones.",
-      "homepageUI": {
-        "src": "/projects/machine-consciousness/page.png",
-        "alt": "Machine Consciousness Timeline Interface",
-        "caption": "Interactive timeline interface displaying AI consciousness milestones with real-time metrics and filtering capabilities"
-      },
-      "problem": "The field of artificial intelligence is advancing at an unprecedented pace, with breakthrough developments occurring almost daily across multiple research institutions, companies, and open-source communities. However, several critical challenges exist: researchers and enthusiasts struggle with information overload as hundreds of papers are published weekly; distinguishing between incremental improvements and paradigm-shifting breakthroughs requires deep domain expertise; there's a lack of focused platforms that specifically monitor consciousness-related developments; most existing AI timelines are manually curated and quickly become outdated; and technical AI developments are often buried in academic papers, making them inaccessible to broader audiences interested in understanding AI's trajectory toward potential consciousness.",
-      "motivation": "The Meta-Intelligence Paradox: As AI systems become more sophisticated, they gain the capability to understand and evaluate their own development. This creates a fascinating opportunity—letting AI track its own progress toward consciousness adds a unique philosophical dimension to the project. As someone fascinated by the intersection of artificial intelligence and consciousness studies, I recognized the need for a centralized, continuously updated resource that bridges technical AI developments with consciousness research frameworks. Manually maintaining AI timelines is unsustainable given the current pace of development. This project explores whether AI can reliably automate this curation process, effectively making the timeline self-maintaining.",
-      "keyMetrics": [
-        {
-          "name": "Total Milestones",
-          "value": "100+",
-          "description": "Cumulative count of all tracked AI developments"
-        },
-        {
-          "name": "Consciousness Progress",
-          "value": "68%",
-          "description": "Estimated development stage based on weighted algorithm"
-        },
-        {
-          "name": "Self-Awareness Index",
-          "value": "High",
-          "description": "Measure of recent cognitive milestones"
-        },
-        {
-          "name": "Update Frequency",
-          "value": "Daily",
-          "description": "Automated agent runs continuously"
-        }
-      ],
-      "approach": "The project follows a multi-layered approach combining web scraping, AI-powered evaluation, automated updates, and interactive visualization through four distinct phases: Information Gathering with multi-source aggregation and intelligent filtering; Intelligent Evaluation using LLM-powered assessment with structured prompting; Data Management with JSON-based storage and Git version control; and Visualization & Presentation with an interactive timeline and real-time metrics.",
-      "approachSteps": [
-        {
-          "step": 1,
-          "name": "Information Gathering",
-          "description": "Multi-source aggregation from arXiv, Papers with Code, Hugging Face, with intelligent filtering and deduplication"
-        },
-        {
-          "step": 2,
-          "name": "Intelligent Evaluation",
-          "description": "LLM-powered significance assessment using Grok API with multi-criteria analysis and automatic categorization"
-        },
-        {
-          "step": 3,
-          "name": "Data Management",
-          "description": "JSON-based storage with Git version control, validation, and chronological ordering"
-        },
-        {
-          "step": 4,
-          "name": "Visualization",
-          "description": "Interactive timeline with filtering system, responsive design, and real-time consciousness metrics"
-        }
-      ],
-      "architecture": "The system consists of four main components: User Interface (Frontend - Vercel) with HTML/CSS/JS; Data Layer (events.json) with Git version control; Autonomous Agent (Python Backend) with news aggregator, milestone evaluator, events updater, and notification system; and External Services including arXiv API, Hugging Face, Papers with Code, and Grok API for evaluation.",
-      "architectureComponents": [
-        {
-          "name": "Frontend Layer",
-          "description": "Static web application built with vanilla HTML5, CSS3, and JavaScript ES6+, hosted on Vercel CDN with responsive design and interactive timeline visualization"
-        },
-        {
-          "name": "Data Layer",
-          "description": "events.json database committed to Git, storing milestone objects with standardized schema, providing version control and change history"
-        },
-        {
-          "name": "Autonomous Agent",
-          "description": "Python 3.8+ backend with modules for news aggregation, LLM-powered evaluation, database operations, and alert delivery, executed via scheduled runs"
-        },
-        {
-          "name": "External Services",
-          "description": "Integration with arXiv API, Papers with Code, Hugging Face, Grok API for significance evaluation, GitHub for hosting, and Vercel for deployment"
-        }
-      ],
-      "automationPipeline": "The automation cycle runs daily or on-demand through four sequential steps: (1) News Aggregation - Fetch from arXiv, Papers with Code, Hugging Face; filter by AI/ML keywords; cache in latest_ml_news.json. (2) Significance Evaluation - Load cached news, query Grok/LLM for each item, parse structured responses, save to evaluated_milestones.json. (3) Database Update - Check for duplicates, add new milestones to events.json, maintain chronological order, Git commit changes. (4) Deployment - Push to GitHub, Vercel auto-deploys, updated timeline live in seconds.",
-      "algorithmDetails": [
-        {
-          "name": "News Aggregation Algorithm",
-          "description": "Aggregate AI news from multiple sources using parallel fetching, keyword filtering, deduplication with cosine similarity (threshold 0.85), and ranking by authority score and recency.",
-          "steps": [
-            "For each source, fetch RSS feed or API data in parallel",
-            "Filter items by date range (configurable days_back parameter)",
-            "Apply AI/ML keyword matching to filter relevant content",
-            "Deduplicate using cosine similarity on titles (threshold: 0.85)",
-            "Rank results by source authority score and freshness",
-            "Return top 100 items for LLM evaluation"
-          ]
-        },
-        {
-          "name": "Milestone Evaluation Algorithm",
-          "description": "Use LLM (Grok API) to evaluate the significance of each AI development with structured prompting and composite scoring across multiple dimensions.",
-          "steps": [
-            "Construct evaluation prompt with news item context (title, summary, date)",
-            "Query LLM with JSON mode for structured output (temperature: 0.3 for consistency)",
-            "Parse and validate LLM response against expected schema",
-            "Calculate composite significance score: technical_merit(30%) + novelty(25%) + impact(25%) + consciousness_relevance(20%)",
-            "Map composite score to importance category (Pivotal/Major/Notable)",
-            "Return evaluation object with milestone data, category, score, and confidence"
-          ]
-        },
-        {
-          "name": "Deduplication Algorithm",
-          "description": "Prevent duplicate milestones using multi-factor similarity matching to ensure timeline quality and avoid redundancy.",
-          "steps": [
-            "Extract key features from each new milestone candidate",
-            "Calculate title similarity using cosine distance against all existing events",
-            "Calculate temporal difference (date delta) with existing events",
-            "Mark as duplicate if title similarity > 0.85 AND date difference < 30 days",
-            "Return only unique items that pass both similarity thresholds"
-          ]
-        },
-        {
-          "name": "Consciousness Progress Calculation",
-          "description": "Estimate AI consciousness development stage (0-100%) using weighted milestone counts based on consciousness research frameworks. Current cap: 68% (we're not there yet!).",
-          "steps": [
-            "Count milestones by category: pivotal_count, major_count, total_count",
-            "Apply weighted formula: base(15%) + pivotal_count(8 each) + major_count(4 each) + total_count(0.3 each)",
-            "Cap result at 68% to reflect that full consciousness hasn't been achieved",
-            "Round to one decimal place for display",
-            "Framework stages: Reactive (0-20%), Learning (20-35%), Self-Model (35-60%), Meta-Cognition (60-80%), Consciousness (80-100%)"
-          ]
-        }
-      ],
-      "datasetInfo": "Primary dataset is events.json containing structured milestone objects with name, date, detail, importance level, and source link. Data sources include arXiv API (academic papers), Papers with Code (SOTA models), Hugging Face API (model releases), AI research blogs (industry announcements), and GitHub Trending (open-source projects). Total Milestones: ~50-100 (varies with agent runs). Date Range: 1950 - Present (75+ years of AI history). Update Frequency: Daily automated scans. Source Diversity: 5+ authoritative sources monitored. Data Quality: 90% alignment with manual expert review.",
-      "results": "The system achieves 95%+ automation success rate with agent runs completing without errors. Evaluation throughput reaches ~100 items in under 5 minutes. Data accuracy shows ~90% alignment with manual expert review, and new developments appear within 24 hours of publication. The frontend loads the complete timeline in under 2 seconds. The project demonstrates that LLMs are surprisingly effective at content curation when properly prompted, and that simplicity in architecture often beats complexity. Static sites can be incredibly powerful with smart automation, and self-maintaining systems are achievable with modern AI capabilities. This unique meta-capability—where AI reliably curates and evaluates information about its own development—might itself be considered a consciousness indicator, representing a form of self-awareness in artificial systems.",
-      "resultsHighlights": [
-        {
-          "label": "Automation Success Rate",
-          "value": "95%+"
-        },
-        {
-          "label": "Evaluation Throughput",
-          "value": "100 items in <5 min"
-        },
-        {
-          "label": "Data Accuracy",
-          "value": "~90% expert alignment"
-        },
-        {
-          "label": "Update Latency",
-          "value": "<24 hours"
-        },
-        {
-          "label": "Frontend Load Time",
-          "value": "<2 seconds"
-        }
-      ],
-      "performanceMetrics": {
-        "description": "System performance across frontend speed, agent efficiency, and evaluation quality",
-        "metricsTable": [
-          {
-            "metric": "First Contentful Paint",
-            "value": "1.2s",
-            "notes": "Target: <1.5s (Excellent)"
-          },
-          {
-            "metric": "Largest Contentful Paint",
-            "value": "1.8s",
-            "notes": "Target: <2.5s (Good)"
-          },
-          {
-            "metric": "Time to Interactive",
-            "value": "2.1s",
-            "notes": "Target: <3.0s (Good)"
-          },
-          {
-            "metric": "Cumulative Layout Shift",
-            "value": "0.05",
-            "notes": "Target: <0.1 (Excellent)"
-          },
-          {
-            "metric": "Agent Execution Time",
-            "value": "3-8 minutes",
-            "notes": "Depends on news volume"
-          },
-          {
-            "metric": "API Calls Per Run",
-            "value": "100-200",
-            "notes": "Per evaluation run"
-          },
-          {
-            "metric": "Success Rate",
-            "value": "96%",
-            "notes": "Failed runs: network issues"
-          },
-          {
-            "metric": "Memory Usage",
-            "value": "<500MB",
-            "notes": "Python agent footprint"
-          },
-          {
-            "metric": "LLM Precision (Overall)",
-            "value": "0.87",
-            "notes": "Across all categories"
-          },
-          {
-            "metric": "LLM Recall (Overall)",
-            "value": "0.88",
-            "notes": "Across all categories"
-          },
-          {
-            "metric": "LLM F1 Score (Overall)",
-            "value": "0.88",
-            "notes": "Balanced performance"
-          }
-        ]
-      },
-      "comparativeAnalysis": [
-        {
-          "feature": "Automation",
-          "thisProject": "Fully autonomous",
-          "manualTimeline": "Manual curation",
-          "wikipedia": "Manual edits",
-          "papersWithCode": "Semi-automated"
-        },
-        {
-          "feature": "Update Frequency",
-          "thisProject": "Daily",
-          "manualTimeline": "Sporadic",
-          "wikipedia": "Varies",
-          "papersWithCode": "Real-time (papers only)"
-        },
-        {
-          "feature": "Consciousness Focus",
-          "thisProject": "Primary focus",
-          "manualTimeline": "General AI",
-          "wikipedia": "General history",
-          "papersWithCode": "Not covered"
-        },
-        {
-          "feature": "AI Evaluation",
-          "thisProject": "LLM-powered",
-          "manualTimeline": "Human only",
-          "wikipedia": "Human only",
-          "papersWithCode": "Metrics only"
-        }
-      ],
-      "useCases": [
-        {
-          "title": "AI Safety Research",
-          "description": "Track developments that might indicate unexpected consciousness emergence, helping researchers identify patterns and inform safety protocols"
-        },
-        {
-          "title": "Academic Research",
-          "description": "Literature review and trend analysis for PhD students and professors understanding AI development trajectory"
-        },
-        {
-          "title": "Investment Analysis",
-          "description": "Identify breakthrough moments and trending capabilities for VCs and tech investors in AI-focused companies"
-        },
-        {
-          "title": "Education",
-          "description": "Interactive teaching tool for understanding AI evolution and consciousness studies in academic settings"
-        },
-        {
-          "title": "Journalism",
-          "description": "Source material for AI coverage, trend reporting, and providing historical context for tech stories"
-        },
-        {
-          "title": "Policy Making",
-          "description": "Inform debates about AI regulation, consciousness rights, and governance decisions with data-driven timelines"
-        }
-      ],
-      "techStack": [
-        "HTML5",
-        "CSS3",
-        "JavaScript ES6+",
-        "Python 3.8+",
-        "Grok API (LLM)",
-        "arXiv API",
-        "Hugging Face API",
-        "Papers with Code",
-        "Vercel (Hosting)",
-        "Git/GitHub",
-        "JSON Database",
-        "Feedparser",
-        "Requests"
-      ],
-      "futureEnhancements": "Planned Features: Multi-language support for international accessibility, advanced filtering by AI category (vision, language, robotics), full-text search across all milestones, community contribution system for milestone suggestions, PDF/CSV export capabilities, comparison view for different eras, AI-generated period summaries, and native mobile application. Technical Improvements: Database migration to PostgreSQL for scale, REST API endpoint for timeline data access, WebSocket updates for real-time additions, service workers for offline capability, A/B testing for evaluation prompts, and automated testing suite for agent components.",
-      "conclusion": "The Machine Consciousness Emergence Tracking system represents a unique intersection of artificial intelligence, web development, and consciousness studies. By leveraging AI to track its own development, the project creates a self-referential system that grows more sophisticated over time. This demonstrates that AI has reached a point where it can reliably curate and evaluate information about its own development—a meta-capability that itself might be considered a consciousness indicator.",
-      "githubUrl": "https://github.com/mk12002/Machine-Consciousness-Emergence-Tracking",
-      "liveUrl": "https://machine-consciousness-emergence-tra.vercel.app/",
-      "status": "active",
-      "type": "independent"
     }
   ]
 }

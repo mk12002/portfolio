@@ -13,7 +13,7 @@ const layers = [
 
 export default function NodeGraph() {
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center px-4 py-6">
+    <div className="relative w-full flex flex-col items-center">
       <div className="flex items-center justify-between w-full max-w-4xl mb-8 text-[10px] font-mono uppercase tracking-widest text-gray-600">
         <span>◀ source</span>
         <span className="text-gray-500">software supply chain</span>
@@ -22,7 +22,7 @@ export default function NodeGraph() {
 
       <div className="relative w-full max-w-4xl">
         {/* animated pipeline line behind the nodes (desktop) */}
-        <div className="hidden md:block absolute top-[52px] left-[9%] right-[9%] h-[2px] bg-gradient-to-r from-vision/25 via-white/20 to-reasoning/25 overflow-hidden rounded-full">
+        <div className="hidden md:block absolute top-[46px] left-[9%] right-[9%] h-[2px] bg-gradient-to-r from-vision/25 via-white/20 to-reasoning/25 overflow-hidden rounded-full">
           <motion.div
             className="absolute top-0 h-full w-28 bg-gradient-to-r from-transparent via-white/80 to-transparent"
             animate={{ left: ['-15%', '115%'] }}
@@ -64,9 +64,6 @@ export default function NodeGraph() {
         </div>
       </div>
 
-      <p className="text-xs text-gray-500 mt-9 text-center">
-        Five offline, defensive scanners — <span className="text-gray-300">one per layer</span>. Click a layer to open its scanner.
-      </p>
     </div>
   )
 }

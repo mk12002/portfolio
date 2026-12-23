@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FaArrowLeft, FaGithub, FaServer, FaShieldAlt, FaChevronDown, FaChevronUp, FaCogs, FaCheckCircle, FaSearch, FaProjectDiagram, FaExclamationTriangle, FaUsers, FaChartLine } from 'react-icons/fa'
+import { FaArrowLeft, FaServer, FaShieldAlt, FaChevronDown, FaChevronUp, FaCogs, FaCheckCircle, FaSearch, FaProjectDiagram, FaExclamationTriangle, FaUsers, FaChartLine } from 'react-icons/fa'
 import SEO from '../components/SEO'
 import { heroData, motivationData, architectureData, metricsData, orchestrationData, xaiData, agentsData } from '../data/emailSecurityData'
 
@@ -36,6 +36,7 @@ function MermaidDiagram({ chart }) {
             startOnLoad: false,
             theme: 'dark',
             securityLevel: 'strict',
+            themeVariables: { edgeLabelBackground: '#1e293b' },
             fontFamily: 'Inter, system-ui, sans-serif'
           })
           renderChart()
@@ -66,7 +67,7 @@ function MermaidDiagram({ chart }) {
   }, [chart])
 
   return (
-    <div className="w-full overflow-x-auto bg-[#0d0d1a] border border-white/10 rounded-xl p-4 flex justify-center">
+    <div tabIndex={0} className="w-full overflow-x-auto bg-[#0d0d1a] border border-white/10 rounded-xl p-4 flex justify-center">
       <div ref={containerRef} className="mermaid-container max-w-full">
         {/* SVG will be injected here */}
         <div className="text-gray-500 text-sm animate-pulse">Rendering diagram...</div>
@@ -84,7 +85,7 @@ function TerminalBlock({ title, children }) {
         <span className="w-3 h-3 rounded-full bg-green-500/80" />
         <span className="ml-2 text-xs text-gray-500 font-mono">{title}</span>
       </div>
-      <pre className="p-4 bg-[#0d0d1a] text-sm font-mono overflow-x-auto text-gray-300 leading-relaxed whitespace-pre-wrap">{children}</pre>
+      <pre tabIndex={0} className="p-4 bg-[#0d0d1a] text-sm font-mono overflow-x-auto text-gray-300 leading-relaxed whitespace-pre-wrap">{children}</pre>
     </div>
   )
 }
@@ -223,9 +224,6 @@ export default function EmailSecurity() {
                 <div className="p-6 rounded-xl bg-[#0d0d1a] border border-white/10 text-gray-300 leading-relaxed shadow-inner">
                   <span className="text-2xl mr-2">💡</span> {heroData.interviewSummary}
                 </div>
-                <div className="flex gap-3 mt-8">
-                  <a href="https://github.com/mk12002/email_security" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors"><FaGithub /> View Repository</a>
-                </div>
               </div>
             </div>
           </motion.section>
@@ -347,7 +345,7 @@ export default function EmailSecurity() {
                 </div>
                 <p className="text-gray-300 text-lg mb-8 leading-relaxed">{metricsData.description}</p>
 
-                <div className="overflow-x-auto rounded-xl border border-white/10 mb-8 bg-[#0d0d1a]">
+                <div tabIndex={0} className="overflow-x-auto rounded-xl border border-white/10 mb-8 bg-[#0d0d1a]">
                   <table className="w-full text-left text-sm text-gray-300">
                     <thead className="bg-white/5 text-gray-400 uppercase text-xs tracking-wider">
                       <tr>
@@ -489,7 +487,7 @@ export default function EmailSecurity() {
                         <span key={i} className="px-3 py-1.5 bg-[#0d0d1a] border border-blue-500/30 text-sm font-mono text-blue-300 rounded-md">{act}</span>
                       ))}
                     </div>
-                    <p className="text-sm text-gray-400 italic bg-black/20 p-3 rounded">{xaiData.responseEngine.modes}</p>
+                    <p className="text-sm text-gray-300 italic bg-white/5 p-3 rounded">{xaiData.responseEngine.modes}</p>
                   </div>
                 </div>
 

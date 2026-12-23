@@ -5,6 +5,9 @@ import { FaArrowLeft, FaGithub, FaShieldAlt, FaChevronDown, FaChevronUp, FaTermi
 import SEO from '../components/SEO'
 import { heroData, principles, domains, tools, valueProposition, ethicsStatement } from '../data/securityToolsData'
 
+// Category colours come from data; darken them for text in light mode.
+const ink = (color) => `color-mix(in srgb, ${color}, black var(--ink))`
+
 const severityColor = { CRITICAL: '#ef4444', HIGH: '#f97316', MED: '#eab308', LOW: '#60a5fa', WARN: '#eab308', PASS: '#34d399', SAFE: '#34d399' }
 
 function SeverityBadge({ text }) {
@@ -13,7 +16,7 @@ function SeverityBadge({ text }) {
   const sev = match[1]
   return (
     <span className="font-mono text-sm">
-      <span className="font-bold px-1.5 py-0.5 rounded text-xs mr-2" style={{ backgroundColor: severityColor[sev] + '20', color: severityColor[sev], border: `1px solid ${severityColor[sev]}40` }}>{sev}</span>
+      <span className="font-bold px-1.5 py-0.5 rounded text-xs mr-2" style={{ backgroundColor: severityColor[sev] + '20', color: ink(severityColor[sev]), border: `1px solid ${severityColor[sev]}40` }}>{sev}</span>
       <span className="text-gray-300">{text.slice(match[0].length)}</span>
     </span>
   )
@@ -28,7 +31,7 @@ function TerminalBlock({ title, children }) {
         <span className="w-3 h-3 rounded-full bg-green-500/80" />
         <span className="ml-2 text-xs text-gray-500 font-mono">{title}</span>
       </div>
-      <pre className="p-4 bg-[#0d0d1a] text-sm font-mono overflow-x-auto text-gray-300 leading-relaxed whitespace-pre-wrap">{children}</pre>
+      <pre tabIndex={0} className="p-4 bg-[#0d0d1a] text-sm font-mono overflow-x-auto text-gray-300 leading-relaxed whitespace-pre-wrap">{children}</pre>
     </div>
   )
 }
@@ -42,12 +45,12 @@ function ToolCard({ tool, isActive, onToggle }) {
   return (
     <motion.div id={`tool-${tool.id}`} className="rounded-xl border border-white/10 overflow-hidden bg-white/[0.02] hover:bg-white/[0.04] transition-colors" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }}>
       <button onClick={onToggle} className="w-full text-left p-5 flex items-center gap-4 group">
-        <span className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold font-mono text-lg" style={{ backgroundColor: color + '15', color, border: `1px solid ${color}30` }}>{tool.num}</span>
+        <span className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold font-mono text-lg" style={{ backgroundColor: color + '15', color: ink(color), border: `1px solid ${color}30` }}>{tool.num}</span>
         <div className="flex-1 min-w-0">
           <h3 className="text-lg font-semibold text-white group-hover:text-green-400 transition-colors truncate">{tool.title}{tool.isNew && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/30">New in v2</span>}</h3>
           <p className="text-sm text-gray-400 truncate">{tool.purpose}</p>
         </div>
-        <span className="flex items-center gap-2 text-xs px-2 py-1 rounded-full flex-shrink-0" style={{ backgroundColor: color + '15', color }}>{domainIcons[tool.domain]} {domainLabels[tool.domain]}</span>
+        <span className="flex items-center gap-2 text-xs px-2 py-1 rounded-full flex-shrink-0" style={{ backgroundColor: color + '15', color: ink(color) }}>{domainIcons[tool.domain]} {domainLabels[tool.domain]}</span>
         <span className="text-gray-500 flex-shrink-0">{isActive ? <FaChevronUp /> : <FaChevronDown />}</span>
       </button>
       <AnimatePresence>
@@ -61,8 +64,8 @@ function ToolCard({ tool, isActive, onToggle }) {
               </div>
               {/* Capabilities */}
               <div>
-                <h4 className="text-sm font-semibold uppercase tracking-wider mb-2" style={{ color }}>Detection Capabilities</h4>
-                <ul className="grid sm:grid-cols-2 gap-1.5">{tool.capabilities.map((c, i) => <li key={i} className="text-sm text-gray-400 flex items-start gap-2"><span style={{ color }} className="mt-1">›</span>{c}</li>)}</ul>
+                <h4 className="text-sm font-semibold uppercase tracking-wider mb-2" style={{ color: ink(color) }}>Detection Capabilities</h4>
+                <ul className="grid sm:grid-cols-2 gap-1.5">{tool.capabilities.map((c, i) => <li key={i} className="text-sm text-gray-400 flex items-start gap-2"><span style={{ color: ink(color) }} className="mt-1">›</span>{c}</li>)}</ul>
               </div>
               {/* Workflow */}
               <div>
@@ -283,7 +286,7 @@ export default function SecurityTools() {
                     <motion.div key={i} className="p-5 rounded-xl border bg-white/[0.02] hover:bg-white/[0.04] transition-colors" style={{ borderColor: d.color + '25' }} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}>
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-2xl">{d.icon}</span>
-                        <h3 className="font-semibold" style={{ color: d.color }}>{d.name}</h3>
+                        <h3 className="font-semibold" style={{ color: ink(d.color) }}>{d.name}</h3>
                         <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-white/10 text-gray-400">{d.toolIds.length} tools</span>
                       </div>
                       <div className="flex flex-wrap gap-2">

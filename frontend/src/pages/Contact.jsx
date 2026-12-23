@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { toast } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import { FaPaperPlane, FaEnvelope, FaMapMarkerAlt, FaGithub, FaLinkedin, FaInstagram, FaTwitter, FaDev } from 'react-icons/fa'
 import { SiHashnode, SiHuggingface, SiOrcid } from 'react-icons/si'
 import GlowCard from '../components/GlowCard'
-import { useContactInfo } from '../hooks/useApi'
+import contactInfo from '../data/contactContent.json'
 
 export default function Contact() {
-  const { data: contactInfo } = useContactInfo()
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
   const [loading, setLoading] = useState(false)
 
@@ -23,7 +23,7 @@ export default function Contact() {
     setLoading(true)
 
     const to = contactInfo?.email || 'mohit.kr1103@gmail.com'
-    // Optional serverless email service (no Java backend needed). If set, the
+    // Optional serverless email service. If set, the
     // message is delivered silently; otherwise we open the visitor's mail app.
     const key = import.meta.env.VITE_WEB3FORMS_KEY
 
@@ -67,6 +67,7 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen pt-24 pb-20">
+      <ToastContainer position="bottom-right" autoClose={3000} theme="dark" toastStyle={{ backgroundColor: '#0b1020', border: '1px solid rgba(16, 185, 129, 0.3)' }} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -139,7 +140,7 @@ export default function Contact() {
                   disabled={loading}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full py-3 bg-gradient-to-r from-vision to-reasoning rounded-lg font-medium flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="w-full py-3 bg-gradient-to-r from-vision to-reasoning text-primary rounded-lg font-medium flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -201,12 +202,14 @@ export default function Contact() {
                   href="https://www.linkedin.com/in/mohitkumar111/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="LinkedIn"
                   className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
                 >
                   <FaLinkedin size={24} />
                 </a>
                 <motion.a
                   href={contactInfo?.twitter || "https://x.com/mohitkr111"}
+                  aria-label="X (Twitter)"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all border border-white/10 hover:border-vision/30"
@@ -276,7 +279,7 @@ export default function Contact() {
                   <div className="font-semibold text-white flex items-center gap-2">
                     <FaLinkedin className="text-[#0A66C2]" /> Mohit Kumar
                   </div>
-                  <div className="text-sm text-gray-400 truncate">Security Engineer · AI for Security &amp; Security for AI</div>
+                  <div className="text-sm text-gray-400 truncate">Security Engineer · Security Automation, AI for Security &amp; Security for AI</div>
                   <div className="text-xs text-vision mt-1 group-hover:underline">Connect on LinkedIn →</div>
                 </div>
               </a>

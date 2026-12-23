@@ -89,9 +89,9 @@ function PermtrailDemo() {
           <a href="https://huggingface.co/spaces/mk12002/permtrail" target="_blank" rel="noopener noreferrer" className="ml-3 text-xs text-gray-500 hover:text-vision">run the full scanner in your browser ↗</a>
         </div>
       </div>
-      <p className="text-gray-400 text-sm mb-4">Paste Kubernetes RBAC YAML — it finds the escalation edges and, if one exists, the path to <span className="font-mono">cluster-admin</span>. <Link to="/case-study" className="text-audio hover:underline">See a real finding on argo-cd →</Link></p>
+      <p className="text-gray-400 text-sm mb-4">Paste Kubernetes RBAC YAML — it finds the escalation edges and, if one exists, the path to <span className="font-mono">cluster-admin</span>. <Link to="/case-study" className="text-audio underline underline-offset-2">See a real finding on argo-cd →</Link></p>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} placeholder="Paste RoleBindings / ClusterRoles / workloads…" className={inputCls} />
-      <button onClick={() => setText(RBAC_SAMPLE)} className="mt-2 inline-flex items-center gap-2 text-xs text-audio hover:underline"><FaPlay className="text-[10px]" /> Load a vulnerable sample</button>
+      <button onClick={() => setText(RBAC_SAMPLE)} className="mt-2 inline-flex items-center gap-2 text-xs text-audio underline underline-offset-2"><FaPlay className="text-[10px]" /> Load a vulnerable sample</button>
       {r && (
         <div className="mt-4 space-y-3">
           {r.path && (
@@ -180,7 +180,7 @@ function StowscanDemo() {
       </div>
       <p className="text-gray-400 text-sm mb-4">Paste a <span className="font-mono">package.json</span> or <span className="font-mono">requirements.txt</span> — it flags typosquats, dependency confusion, and homoglyph names.</p>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} placeholder='{ "dependencies": { … } }  or  one package per line' className={inputCls} />
-      <button onClick={() => setText(DEP_SAMPLE)} className="mt-2 inline-flex items-center gap-2 text-xs text-vision hover:underline"><FaPlay className="text-[10px]" /> Load a sample with typosquats</button>
+      <button onClick={() => setText(DEP_SAMPLE)} className="mt-2 inline-flex items-center gap-2 text-xs text-vision underline underline-offset-2"><FaPlay className="text-[10px]" /> Load a sample with typosquats</button>
       {r?.error && <p className="text-sm text-red-400 mt-3 font-mono">✗ {r.error}</p>}
       {r && !r.error && <div className="mt-4 bg-secondary/60 rounded-lg p-3 border border-white/10">{r.findings.map(([s, m], i) => <Finding key={i} sev={s}>{m}</Finding>)}</div>}
     </div>
@@ -213,8 +213,8 @@ export default function Demos() {
 
           <div className="mt-10 text-center text-sm text-gray-500">
             These are simplified previews. The full scanners (SARIF output, CI gates, 1,000+/550+ tests) live on{' '}
-            <a href="https://github.com/mk12002" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline inline-flex items-center gap-1"><FaGithub /> GitHub</a>{' '}·{' '}
-            <Link to="/projects" className="text-accent hover:underline">all projects →</Link>
+            <a href="https://github.com/mk12002" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2 inline-flex items-center gap-1"><FaGithub /> GitHub</a>{' '}·{' '}
+            <Link to="/projects" className="text-accent underline underline-offset-2">all projects →</Link>
           </div>
         </div>
       </div>

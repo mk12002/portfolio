@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { FaDownload, FaGraduationCap, FaCode, FaCloud, FaTools, FaBrain, FaTrophy, FaLanguage, FaShieldAlt } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
 import SEO from '../components/SEO'
-import { useResume } from '../hooks/useApi'
+import resume from '../data/resumeContent.json'
 
 const skillIcons = {
   cybersecurity: FaShieldAlt,
@@ -23,21 +23,12 @@ const skillColors = {
 }
 
 export default function Resume() {
-  const { data: resume, loading } = useResume()
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
 
   return (
     <>
       <SEO 
         title="Resume | Mohit Kumar - Security Engineer CV & Skills"
-        description="Mohit Kumar's professional resume: Security Engineer focused on security automation and AI for Security. Skilled in Burp Suite, Nmap, Splunk, PyTorch, Transformers. Download CV PDF."
+        description="Mohit Kumar's professional resume: Security Engineer focused on security automation, AI for Security and Security for AI. Skilled in Burp Suite, Nmap, Splunk, PyTorch, Transformers. Download CV PDF."
         keywords="Cybersecurity Engineer Resume, AI Security CV, Security Automation, VAPT, SOC Analyst, Burp Suite, Nmap, Splunk, PyTorch Developer, ML Security Engineer"
         pathname="/resume"
       />
@@ -55,7 +46,7 @@ export default function Resume() {
           <a
             href="/resume/Mohit_Kumar.pdf"
             download
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-vision to-reasoning rounded-lg font-medium hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-vision to-reasoning text-primary rounded-lg font-medium hover:opacity-90 transition-opacity"
           >
             <FaDownload /> Download Resume
           </a>

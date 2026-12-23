@@ -11,7 +11,7 @@
 //
 // Runs as `postbuild`. Requires Vercel `cleanUrls: true` so /projects serves
 // dist/projects/index.html at the filesystem step, before the SPA rewrite.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs'
 import { dirname, resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -28,6 +28,7 @@ const publications = readJSON('publicationsContent.json').publications
 const profile = readJSON('profileContent.json')
 const resume = readJSON('resumeContent.json')
 const { posts } = await import('../src/data/postsData.js')
+const { speaker } = await import('../src/data/speakerData.js')
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
@@ -112,6 +113,27 @@ function render({ route, title, description, ogImage = DEFAULT_OG, body = '', ca
   return injected
 }
 
+// The page code is lazy-loaded, so without a hint the browser only discovers it
+// after running the main bundle. Vite's manifest tells us which files each route needs.
+const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'))
+const PAGE_FILES = { '/': 'Home', '/about': 'About', '/projects': 'Projects', '/posts': 'Posts', '/experiences': 'Experiences', '/resume': 'Resume', '/publications': 'Publications', '/case-study': 'CaseStudy', '/certificates': 'Certificates', '/events': 'Events', '/uses': 'Uses', '/contact': 'Contact', '/playground': 'Playground', '/demos': 'Demos', '/ctf': 'CTF', '/projects/security-tools': 'SecurityTools', '/projects/agentic-email-security': 'EmailSecurity' }
+function preloadsFor(route) {
+  const page = PAGE_FILES[route] || (route.startsWith('/projects/') ? 'ProjectDetail' : route.startsWith('/posts/') ? 'PostDetail' : null)
+  if (!page) throw new Error(`[prerender] ${route}: no page file known, add it to PAGE_FILES`)
+  const entries = [`src/pages/${page}.jsx`]
+  if (page === 'ProjectDetail') entries.push(`src/data/generated/projects/${route.split('/').pop()}.json`)
+  const files = new Set()
+  const add = (key) => {
+    const m = manifest[key]
+    if (!m) throw new Error(`[prerender] ${route}: ${key} is not in the build manifest`)
+    if (m.isEntry || files.has(m.file)) return
+    files.add(m.file)
+    ;(m.imports || []).forEach(add)
+  }
+  entries.forEach(add)
+  return [...files].filter((f) => !template.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`).join('\n  ')
+}
+
 function write(route, html) {
   const out = route === '/' ? join(dist, 'index.html') : join(dist, route.replace(/^\//, ''), 'index.html')
   mkdirSync(dirname(out), { recursive: true })
@@ -124,16 +146,26 @@ const P = (parts) => parts.filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('
 // ---- build the page list ------------------------------------------------
 const pages = []
 const NAME = 'Mohit Kumar'
-const ROLE = 'Security Engineer · AI for Security & Security for AI'
+const ROLE = 'Security Engineer · Security Automation, AI for Security & Security for AI'
 
 // Home
 pages.push({
   route: '/',
-  title: 'Mohit Kumar | Security Engineer — Security Automation & AI for Security',
-  description: 'Security Engineer focused on security automation and AI for Security — creator of five open-source defensive scanners (Hornwork, Permtrail, pqsift, Pipeward, Stowscan), with detection engineering and published ML research.',
-  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 3,600+ automated tests · 72 real escalation paths found · ${posts.length} blog posts · 5 research papers.</p>${P([profile.shortIntro, profile.longIntro])}
+  title: 'Mohit Kumar | Security Engineer — Security Automation, AI for Security & Security for AI',
+  description: 'Security Engineer focused on security automation, AI for Security and Security for AI — creator of five open-source defensive scanners (Hornwork, Permtrail, pqsift, Pipeward, Stowscan), with detection engineering and published ML research.',
+  body: `<h1>${esc(NAME)}</h1><h2>${esc(ROLE)}</h2><p>5 open-source scanners · 3,600+ automated tests · 72 real escalation paths found · 3 papers published or accepted.</p>${P([profile.shortIntro])}
     <h2>Featured Projects</h2>${li(projects.slice(0, 6).map((p) => `<a href="/projects/${p.slug}"><strong>${esc(p.title)}</strong></a> — ${esc(p.tagline || p.description || '')}`))}
-    <p><a href="/projects">All projects</a> · <a href="/experiences">Experience</a> · <a href="/posts">Blog</a> · <a href="/resume">Resume</a></p>`,
+    <p><a href="/projects">All projects</a> · <a href="/case-study">Case study</a> · <a href="/about">About</a> · <a href="/experiences">Experience</a> · <a href="/posts">Blog</a> · <a href="/resume">Resume</a></p>`,
+})
+
+// About
+pages.push({
+  route: '/about',
+  title: 'About | Mohit Kumar — Security Engineer',
+  description: 'Mohit Kumar is a Security Engineer at ITC Infotech working on security automation, AI for Security and Security for AI, and the author of five open-source scanners. Background, skills and speaker bio.',
+  body: `<h1>About ${esc(NAME)}</h1><h2>${esc(ROLE)}</h2>${P([profile.longIntro])}
+    <h2>Speaking</h2>${speaker.bios.map((b) => `<h3>${esc(b.label)}</h3><p>${esc(b.text)}</p>`).join('')}<h3>Topics</h3>${li(speaker.topics.map(esc))}
+    <p><a href="/experiences">Experience</a> · <a href="/resume">Resume</a> · <a href="/certificates">Certificates</a> · <a href="/events">Events</a> · <a href="/uses">Tech stack</a> · <a href="/contact">Contact</a></p>`,
 })
 
 // Projects listing
@@ -154,7 +186,7 @@ for (const p of projects) {
     title: `${p.title} | Mohit Kumar`,
     description: (p.tagline || p.description || `${p.title} — a project by Mohit Kumar.`).slice(0, 200),
     ogImage: ogFor(p),
-    body: `<h1>${esc(p.title)}</h1>${P([p.tagline, p.description, p.overview])}
+    body: `<h1>${esc(p.title)}</h1>${P([p.tagline, p.summary?.problem, p.summary?.result, p.description, p.overview])}
       ${metrics.length ? `<h2>Key metrics</h2>${li(metrics)}` : ''}
       ${rigor.length ? `<h2>Engineering rigor</h2>${li(rigor)}` : ''}
       ${(p.deepDive || []).map((b) => `<h2>${esc(b.title)}</h2>${b.description ? `<p>${esc(b.description)}</p>` : ''}${b.items ? li(b.items.map(esc)) : ''}${b.table ? li(b.table.rows.map((r) => esc(r.join(' — ')))) : ''}`).join('')}
@@ -257,7 +289,7 @@ const utility = [
   ['/contact', 'Contact | Mohit Kumar', 'Get in touch for collaboration on security and AI.'],
   ['/playground', 'Security Playground | Mohit Kumar', '23 interactive, in-browser security tools — a pickle-RCE inspector, prompt-injection tester, AI-BOM inspector, secrets scanner, GitHub Actions auditor, Dockerfile linter, SPF/DMARC analyzer, JWT, hashing, CSP, IOC defang, entropy, and more.'],
   ['/demos', 'Try the Scanners | Mohit Kumar', 'Run my open-source scanners live in your browser: Permtrail finds Kubernetes RBAC escalation paths to cluster-admin; Stowscan flags dependency typosquats and confusion. Client-side, nothing leaves your browser.'],
-  ['/ctf', 'Mini CTF | Mohit Kumar', 'A tiny capture-the-flag with three security challenges.'],
+  ['/ctf', 'Mini CTF | Mohit Kumar', 'A small capture-the-flag with seven levels, from Base64 to a forged JWT.'],
 ]
 // Note: /projects/security-tools and /projects/agentic-email-security are
 // generated by the project-detail loop above (they exist in the projects data).
@@ -279,7 +311,7 @@ for (const page of pages) {
   seen.add(page.route)
   const text = (page.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
   if (text.length < MIN_TEXT) throw new Error(`[prerender] ${page.route}: body has only ${text.length} chars of text (min ${MIN_TEXT}). Refusing to emit a bodyless page.`)
-  const html = render(page)
+  const html = render(page).replace('</head>', `  ${preloadsFor(page.route)}\n</head>`)
   write(page.route, html)
   // read back and confirm the content actually landed on disk
   const out = page.route === '/' ? join(dist, 'index.html') : join(dist, page.route.replace(/^\//, ''), 'index.html')
@@ -287,6 +319,17 @@ for (const page of pages) {
   n++
 }
 console.log(`[prerender] OK — ${n} routes prerendered with per-route canonical, meta, and validated body content`)
+
+// ---- 404 ----------------------------------------------------------------
+// Vercel serves dist/404.html, with a 404 status, for any address that doesn't exist.
+const notFound = render({
+  route: '/404',
+  title: 'Page not found | Mohit Kumar',
+  description: 'This page does not exist.',
+  body: '<h1>Page not found</h1><p><a href="/">Home</a> · <a href="/projects">Projects</a> · <a href="/posts">Blog</a></p>',
+}).replace(/<meta name="robots"[^>]*>/, '').replace('</head>', '  <meta name="robots" content="noindex" />\n</head>')
+writeFileSync(join(dist, '404.html'), notFound)
+rmSync(join(dist, '.vite'), { recursive: true }) // build metadata, not for visitors
 
 // ---- sitemap ------------------------------------------------------------
 // Generated from the same route list, so it can never drift from what exists.
@@ -296,7 +339,7 @@ const priorityFor = (r) => {
   if (r === '/') return '1.0'
   if (['/projects', '/posts', '/playground', '/demos', '/resume'].includes(r)) return '0.9'
   if (r === '/case-study' || r.startsWith('/projects/') || r.startsWith('/posts/')) return '0.8'
-  if (['/publications', '/experiences', '/certificates'].includes(r)) return '0.8'
+  if (['/about', '/publications', '/experiences', '/certificates'].includes(r)) return '0.8'
   return '0.6'
 }
 const changefreqFor = (r) => (['/', '/posts', '/projects'].includes(r) ? 'weekly' : 'monthly')

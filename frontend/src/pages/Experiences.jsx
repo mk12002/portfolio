@@ -4,12 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaBriefcase, FaMapMarkerAlt, FaCalendar, FaCertificate, FaTimes } from 'react-icons/fa'
 import GlowCard from '../components/GlowCard'
 import SEO from '../components/SEO'
-import { useExperiences } from '../hooks/useApi'
+import data from '../data/experiencesContent.json'
 
 export default function Experiences() {
   const [activeTag, setActiveTag] = useState(null)
   const [selectedCertificate, setSelectedCertificate] = useState(null)
-  const { data, loading } = useExperiences()
 
   const experiences = data?.experiences || []
   const allTags = [...new Set(experiences.flatMap(e => e.tags || []))]
@@ -17,14 +16,6 @@ export default function Experiences() {
   const filteredExperiences = activeTag
     ? experiences.filter(e => e.tags?.includes(activeTag))
     : experiences
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
 
   return (
     <>
@@ -51,7 +42,7 @@ export default function Experiences() {
           <button
             onClick={() => setActiveTag(null)}
             className={`px-3 py-1 rounded-full text-sm transition-all ${
-              !activeTag ? 'bg-reasoning text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'
+              !activeTag ? 'bg-reasoning text-primary' : 'bg-white/5 text-gray-400 hover:bg-white/10'
             }`}
           >
             All
@@ -61,7 +52,7 @@ export default function Experiences() {
               key={tag}
               onClick={() => setActiveTag(tag)}
               className={`px-3 py-1 rounded-full text-sm transition-all ${
-                activeTag === tag ? 'bg-reasoning text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                activeTag === tag ? 'bg-reasoning text-primary' : 'bg-white/5 text-gray-400 hover:bg-white/10'
               }`}
             >
               {tag}
@@ -135,7 +126,7 @@ export default function Experiences() {
                         onClick={() => setActiveTag(tag)}
                         className={`px-2 py-1 rounded text-xs cursor-pointer transition-all ${
                           activeTag === tag
-                            ? 'bg-reasoning text-white'
+                            ? 'bg-reasoning text-primary'
                             : 'bg-white/5 text-gray-400 hover:bg-white/10'
                         }`}
                       >

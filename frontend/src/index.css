@@ -26,13 +26,23 @@ html {
   --c-text: 237 237 237;
   --c-muted: 203 213 225;
   --c-muted-2: 148 163 184;
-  --c-faint: 100 116 139;
+  --c-faint: 139 154 175;
+  --ink: 0%; /* how far data-driven text colours are darkened */
   /* borders */
   --c-border: 237 237 237;
   /* accent family — cohesive teal / emerald */
   --color-vision: 16 185 129;    /* emerald-500 */
   --color-reasoning: 20 184 166; /* teal-500 */
   --color-audio: 6 182 212;      /* cyan-500 */
+  /* status hues used for text (300/400 shades) */
+  --c-red: 248 113 113;
+  --c-orange: 251 146 60;
+  --c-amber: 251 191 36;
+  --c-yellow: 250 204 21;
+  --c-blue: 96 165 250;
+  --c-purple: 192 132 252;
+  --c-pink: 244 114 182;
+  --c-indigo: 129 140 248;
 }
 
 /* Light mode overrides */
@@ -45,12 +55,49 @@ html.light {
   --c-text: 15 23 42;      /* slate-900 */
   --c-muted: 51 65 85;     /* slate-700 */
   --c-muted-2: 71 85 105;  /* slate-600 */
-  --c-faint: 100 116 139;  /* slate-500 */
+  --c-faint: 71 85 105;    /* slate-600 */
   --c-border: 100 116 139;
   /* slightly deeper accents for contrast on light surfaces */
-  --color-vision: 5 150 105;     /* emerald-600 */
-  --color-reasoning: 13 148 136; /* teal-600 */
-  --color-audio: 8 145 178;      /* cyan-600 */
+  --color-vision: 3 88 64;       /* deep emerald */
+  --color-reasoning: 12 86 82;   /* deep teal */
+  --color-audio: 12 82 106;      /* deep cyan */
+  /* status hues, darkened to stay readable on light surfaces */
+  --c-red: 153 27 27;
+  --c-orange: 140 45 14;
+  --c-amber: 120 53 15;
+  --c-yellow: 113 63 18;
+  --c-blue: 30 64 175;
+  --c-purple: 107 33 168;
+  --c-pink: 157 23 77;
+  --c-indigo: 55 48 163;
+  --ink: 55%;
+}
+
+/* Code blocks and terminals keep a dark background in both themes, so inside
+   them the text and accent tokens go back to their dark-theme values. */
+html.light [class*="bg-[#0"],
+html.light [class*="bg-[#1"] {
+  --ink: 0%;
+  --c-elev: 255 255 255;
+  --c-line: 255 255 255;
+  --c-text: 237 237 237;
+  --c-muted: 203 213 225;
+  --c-muted-2: 148 163 184;
+  --c-faint: 139 154 175;
+  --color-vision: 16 185 129;
+  --color-reasoning: 20 184 166;
+  --color-audio: 6 182 212;
+  --c-red: 248 113 113;
+  --c-orange: 251 146 60;
+  --c-amber: 251 191 36;
+  --c-yellow: 250 204 21;
+  --c-blue: 96 165 250;
+  --c-purple: 192 132 252;
+  --c-pink: 244 114 182;
+  --c-indigo: 129 140 248;
+}
+:where(html.light [class*="bg-[#0"], html.light [class*="bg-[#1"]) {
+  color: rgb(var(--c-text));
 }
 
 body {

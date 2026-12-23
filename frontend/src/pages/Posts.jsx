@@ -76,7 +76,7 @@ export default function Posts() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${
                   selectedCategory === cat
-                    ? 'bg-reasoning text-white shadow-lg shadow-reasoning/25'
+                    ? 'bg-reasoning text-primary shadow-lg shadow-reasoning/25'
                     : 'bg-white/5 text-gray-400 hover:bg-white/10'
                 }`}
                 whileHover={{ scale: 1.05 }}

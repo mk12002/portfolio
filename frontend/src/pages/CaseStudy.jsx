@@ -14,7 +14,7 @@ function Section({ title, children }) {
   )
 }
 function Code({ children }) {
-  return <pre className="bg-[#0d1117] text-emerald-300 rounded-lg p-4 text-xs overflow-x-auto border border-white/10 font-mono whitespace-pre-wrap">{children}</pre>
+  return <pre tabIndex={0} className="bg-[#0d1117] text-emerald-300 rounded-lg p-4 text-xs overflow-x-auto border border-white/10 font-mono whitespace-pre-wrap">{children}</pre>
 }
 
 // Grounded in the calibration run: same rendered argo-cd manifests, two tools.
@@ -84,7 +84,7 @@ export default function CaseStudy() {
               <div className="text-xs uppercase tracking-wider text-vision font-semibold mb-2">TL;DR</div>
               <p className="text-gray-300 text-[15px] leading-relaxed">
                 Rendering the public <span className="font-mono">argo/argo-cd</span> chart and scanning it with{' '}
-                <Link to="/projects/bastion" className="text-vision hover:underline">Permtrail</Link> surfaced{' '}
+                <Link to="/projects/bastion" className="text-vision underline underline-offset-2">Permtrail</Link> surfaced{' '}
                 <strong className="text-white">36 escalation paths</strong> (12 distinct start-and-target pairs) — the headline being the{' '}
                 <span className="font-mono">argocd-application-controller</span> ServiceAccount, which is bound to a ClusterRole granting{' '}
                 <span className="font-mono">verbs:[*]</span> on <span className="font-mono">resources:[*]</span>. It doesn't <em>reach</em> cluster-admin; it <em>is</em> cluster-admin.

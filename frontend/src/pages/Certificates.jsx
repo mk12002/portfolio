@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { FaMicrosoft, FaAws, FaCode, FaCloud, FaLightbulb, FaExternalLinkAlt, FaCalendarAlt, FaCertificate, FaShieldAlt } from 'react-icons/fa'
 import { SiOracle } from 'react-icons/si'
-import { useCertificates } from '../hooks/useApi'
+import data from '../data/certificatesContent.json'
 
 const categoryIcons = {
   Cloud: FaCloud,
@@ -27,7 +27,6 @@ const categoryColors = {
 }
 
 export default function Certificates() {
-  const { data, loading } = useCertificates()
   const certificates = data?.certificates || []
 
   const grouped = certificates.reduce((acc, cert) => {
@@ -36,14 +35,6 @@ export default function Certificates() {
     acc[cat].push(cert)
     return acc
   }, {})
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center pt-20">
-        <div className="w-16 h-16 border-4 border-vision border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen pt-24 pb-20">
@@ -103,6 +94,7 @@ export default function Certificates() {
                           {cert.link && (
                             <a
                               href={cert.link}
+                              aria-label={`View certificate: ${cert.name}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`text-${color} hover:scale-110 transition-transform`}
