@@ -98,7 +98,7 @@ function Hero() {
                 target={s.href.startsWith('mailto') ? undefined : '_blank'}
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
+                className="icon-link w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:text-vision hover:bg-white/10 transition-all"
               >
                 <s.icon size={21} />
               </a>

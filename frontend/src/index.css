@@ -242,3 +242,27 @@ html.light .card-gradient {
     scroll-behavior: auto !important;
   }
 }
+
+/* Icon-only links: show the link's aria-label as a small tooltip. */
+.icon-link { position: relative; }
+.icon-link:focus-visible::after { content: attr(aria-label); }
+@media (hover: hover) {
+  .icon-link:hover::after { content: attr(aria-label); }
+}
+.icon-link::after {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
